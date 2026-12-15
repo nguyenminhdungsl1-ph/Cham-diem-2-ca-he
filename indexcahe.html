@@ -107,17 +107,17 @@ const firebaseConfig = {
 };
 
 // Tài khoản bố mẹ (email đăng nhập : tên hiển thị). Phải khớp với file firestore.rules.
-const PARENTS = { "bo@example.com": "Bố", "me@example.com": "Mẹ" };
+const PARENTS = { "bodung@cahe.com": "Bố", "methanh@cahe.com": "Mẹ" };
 
 // Các con, nhiệm vụ và điểm tối đa từng nhiệm vụ. Đổi "id" sẽ làm mất liên kết với điểm cũ, chỉ nên đổi "name" và "max".
 const KIDS = {
-  MITU: { name: "MITU", email: "mitu@example.com", emoji: "🦊", color: "#ff7a45", tasks: [
+  MITU: { name: "MITU", email: "mitu@cahe.com", emoji: "🦊", color: "#ff7a45", tasks: [
     { id: "baitap",    name: "Làm đủ bài tập đúng giờ",        max: 15 },
     { id: "khongmay",  name: "Không sử dụng máy tính, iPad",   max: 30 },
     { id: "phoihopba", name: "Phối hợp với Bà",                max: 15 },
     { id: "dondep",    name: "Dọn dẹp nhà cửa ngăn nắp",       max: 20 },
     { id: "trongem",   name: "Trông em cho bố mẹ",             max: 20 } ] },
-  MIHE: { name: "MIHE", email: "mihe@example.com", emoji: "🐰", color: "#7c5cff", tasks: [
+  MIHE: { name: "MIHE", email: "mihe@cahe.com", emoji: "🐰", color: "#7c5cff", tasks: [
     { id: "khongghi",  name: "Không bị ghi ở lớp",             max: 20 },
     { id: "ngheloiba", name: "Nghe lời Bà",                    max: 20 },
     { id: "danhrang",  name: "Đi đánh răng đúng giờ",          max: 20 },
