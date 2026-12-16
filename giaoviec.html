@@ -126,6 +126,7 @@ const TASK_STAR = 0.5; // con xong đúng hạn, bố mẹ duyệt → cộng sa
 
 const mode = firebaseConfig && !/[?&]demo=1/.test(location.search) ? "fb" : "local";
 const S = { tasks: {} };
+let authReady = mode !== "fb";
 let me = null, api = null, tab = null, fWho = "", form = null, formErr = "", openAct = null, actNote = "", delConfirm = null,
     calY = new Date().getFullYear(), calM = new Date().getMonth(), calWho = "", selDay = null, showDone = false,
     pendingRender = false, loginErr = "", bootErr = "";
@@ -145,6 +146,7 @@ function fs(n){ return String(n).replace(".", ","); }
 function onTime(t){ return !!t.submittedAt && !!t.due && t.submittedAt <= dueTs(t.due, t.time); }
 function isKidTask(t){ return KIDS.includes(t.assignee); }
 function canSee(t){ return isParent() || (me && t.assignee === me.key); }
+function lastWho(){ try { return localStorage.getItem("nha_last_who") || ""; } catch(e){ return ""; } }
 function syncPw(){ const e = $("l-e"), w = $("l-pw"); if (e && w){ const x = whoIs(e.value); w.style.display = x && PEOPLE[x.key].pw ? "none" : ""; } }
 document.addEventListener("change", e => { if (e.target.id === "l-e") syncPw(); });
 function whoIs(email){ email = (email||"").toLowerCase(); for (const k in PEOPLE) if (PEOPLE[k].email.toLowerCase() === email) return { key:k, role:PEOPLE[k].role, name:PEOPLE[k].name }; return null; }
@@ -175,10 +177,12 @@ async function initFirebase(){
     unaward: id => F.deleteDoc(F.doc(db,"taskStars",id))
   };
   let unsub = null;
+  setTimeout(() => { if (!authReady){ authReady = true; render(); } }, 8000);
   A.onAuthStateChanged(auth, u => {
+    authReady = true;
     if (unsub){ unsub(); unsub = null; } S.tasks = {};
     if (!u){ me = null; render(); return; }
-    me = whoIs(u.email);
+    me = whoIs(u.email); try { localStorage.setItem("nha_last_who", u.email); } catch(e){}
     if (!me){ loginErr = "Tài khoản " + u.email + " chưa có trong phần CẤU HÌNH."; A.signOut(auth); return; }
     tab = me.role === "parent" ? "kids" : "list";
     const q = me.role === "parent" ? col : F.query(col, F.where("assignee", "==", me.key));
@@ -241,7 +245,7 @@ function render(){
   $("banner").innerHTML = b;
   $("who").innerHTML = me ? chip(me.key) + ' <button class="btn" style="padding:3px 8px;font-size:12px" data-act="logout">Đăng xuất</button>' : "";
   $("nav").innerHTML = me ? navHTML() : "";
-  $("app").innerHTML = !me ? loginHTML() : tab === "cal" ? calHTML() : isParent() ? (tab === "mine" ? parentMineHTML() : tab === "review" ? reviewHTML() : parentKidsHTML()) : kidHTML();
+  $("app").innerHTML = !authReady ? '<div class="card" style="max-width:360px;margin:40px auto;text-align:center"><div style="font-size:34px">⏳</div><b>Đang mở…</b><p class="mut" style="margin:6px 0 0">Đang kiểm tra tài khoản đã đăng nhập</p></div>' : !me ? loginHTML() : tab === "cal" ? calHTML() : isParent() ? (tab === "mine" ? parentMineHTML() : tab === "review" ? reviewHTML() : parentKidsHTML()) : kidHTML();
   syncPw();
 }
 document.addEventListener("focusout", () => setTimeout(() => { if (pendingRender) render(); }, 0));
@@ -254,7 +258,7 @@ function navHTML(){
 
 function loginHTML(){
   if (mode === "local") return '<div class="card login"><h2>Ai đang dùng?</h2><div class="pick">' + Object.keys(PEOPLE).map(k => '<button class="btn" data-act="pick" data-e="'+esc(PEOPLE[k].email)+'">'+PEOPLE[k].emoji+' '+esc(PEOPLE[k].name)+'</button>').join("") + '</div></div>';
-  return '<div class="card login"><h2>Đăng nhập</h2><label>Bạn là<select id="l-e">' + Object.keys(PEOPLE).map(k => '<option value="'+esc(PEOPLE[k].email)+'">'+PEOPLE[k].emoji+' '+esc(PEOPLE[k].name)+'</option>').join("") + '</select></label>' +
+  return '<div class="card login"><h2>Đăng nhập</h2><label>Bạn là<select id="l-e">' + Object.keys(PEOPLE).map(k => '<option value="'+esc(PEOPLE[k].email)+'"'+(PEOPLE[k].email === lastWho() ? ' selected' : '')+'>'+PEOPLE[k].emoji+' '+esc(PEOPLE[k].name)+'</option>').join("") + '</select></label>' +
     '<label id="l-pw">Mật khẩu (bố mẹ)<input id="l-p" type="password" autocomplete="current-password"></label><button class="btn pri big" style="margin-top:12px" data-act="login">Đăng nhập</button>' +
     (loginErr ? '<p class="err">'+esc(loginErr)+'</p>' : '') + '<p class="mut">Các con chỉ cần chọn tên rồi bấm Đăng nhập. Dùng chung tài khoản với phần mềm chấm điểm.</p></div>';
 }
@@ -480,7 +484,7 @@ document.addEventListener("input", e => {
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "l-p"){ e.target.blur(); document.querySelector('[data-act="login"]').click(); } });
 
 /* ---------- Khởi động ---------- */
-if (mode === "fb") initFirebase().catch(e => { bootErr = "Không kết nối được Firebase: " + e.message; render(); });
+if (mode === "fb") initFirebase().catch(e => { authReady = true; bootErr = "Không kết nối được Firebase: " + e.message; render(); });
 else initLocal();
 render();
 setInterval(() => { if (me) render(); }, 60000);  // cập nhật màu trễ hạn mỗi phút
