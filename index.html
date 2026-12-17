@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nhà MITU & MIHE</title>
+<meta name="claude:search" content="Phần mềm gia đình gồm hai phần: giao việc có hạn chót và chấm điểm nhiệm vụ hằng ngày đổi sao lấy quà. Bố mẹ giao việc, chấm điểm, duyệt; các con báo xong và đổi quà. Một lần đăng nhập, hai tab lớn ở trên cùng.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;color:#1f2430;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom,0)}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0));background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.logo{font-weight:800;font-size:17px}
+.logo a{font-size:13px;font-weight:600;color:var(--ac);text-decoration:none;margin-left:8px;white-space:nowrap}
+#who{font-size:13px;color:var(--mut);text-align:right}
+#banner{max-width:820px;margin:0 auto}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2430;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+#tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;background:#fff;border-bottom:1px solid #e2e6ef;position:sticky;top:var(--hh,52px);z-index:4}
+#tabs button{font:inherit;font-size:16px;font-weight:700;border:0;border-bottom:3px solid transparent;background:none;color:#6b7385;padding:12px 6px;cursor:pointer;min-height:48px}
+#tabs button.on{color:#1c7ed6;border-bottom-color:#1c7ed6}
+body:not(.in) #tabs,body:not(.in) #S{display:none}
+body.in[data-top=G] #S,body.in[data-top=S] #G{display:none}
+#G,#S{min-height:60vh}
+/* ===== Giao việc ===== */
+#G{--bg:#f4f6fb;--fg:#1f2430;--mut:#6b7385;--card:#fff;--bd:#e2e6ef;--ac:#1c7ed6;--ok:#2f9e44;--warn:#e03131}
+#G *{box-sizing:border-box}
+#G{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom,0)}
+#G main{max-width:820px;margin:0 auto;padding:12px}
+#G .bn{margin:12px 12px 0;padding:10px 12px;border-radius:12px;background:#fff3bf;border:1px solid #ffe066;font-size:14px}
+#G .bn.err{background:#ffe3e3;border-color:#ffa8a8}
+#G nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 12px 0;max-width:820px;margin:0 auto}
+#G nav:empty{display:none}
+#G nav button{font:inherit;font-size:15px;font-weight:600;border:1px solid var(--bd);background:#fff;color:var(--fg);padding:10px 8px;border-radius:12px;cursor:pointer;white-space:nowrap;min-height:44px}
+#G nav button.act{background:var(--ac);border-color:var(--ac);color:#fff}
+#G .badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--warn);color:#fff;font-size:12px;margin-left:4px}
+#G .card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+#G h2{font-size:18px;margin:0 0 10px}
+#G h3{font-size:15px;margin:14px 0 8px;color:var(--mut)}
+#G .mut{color:var(--mut);font-size:14px}
+#G .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#G .between{justify-content:space-between}
+#G .btn{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--bd);background:#fff;color:var(--fg);padding:7px 12px;border-radius:10px;cursor:pointer}
+#G .btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+#G .btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+#G .btn.no{color:var(--warn);border-color:var(--warn)}
+#G .btn.big{width:100%;padding:12px;font-size:16px}
+#G input,#G select,#G textarea{font:inherit;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:#fff;color:var(--fg);min-width:0}
+#G textarea{width:100%;min-height:60px}
+#G label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut);flex:1;min-width:140px}
+#G .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#G .chip{font:inherit;font-size:13px;border:1px solid var(--bd);background:#fff;border-radius:99px;padding:4px 10px;cursor:pointer;color:var(--fg)}
+#G .chip.sel{background:var(--fg);color:#fff;border-color:var(--fg)}
+#G .who{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--pc) 15%,#fff);color:var(--pc);white-space:nowrap}
+#G .pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;color:#fff;background:var(--c);white-space:nowrap}
+#G .tk{background:#fff;border:1px solid var(--bd);border-left:6px solid var(--c);border-radius:14px;padding:12px;margin-bottom:10px}
+#G .tk.done{opacity:.75}
+#G .tt{font-size:16px}
+#G .due{margin-top:6px;font-size:14px}
+#G .rel{color:var(--c);font-weight:700}
+#G .nt{margin-top:6px;font-size:14px;white-space:pre-wrap;color:#3b4252}
+#G .ms-h{margin-top:10px;font-size:13px;font-weight:700;color:var(--mut)}
+#G .pbar{height:8px;background:#edf0f5;border-radius:99px;overflow:hidden;margin:4px 0 6px}
+#G .pbar i{display:block;height:100%;background:var(--ok)}
+#G .ms{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--bd);font-size:14px;cursor:pointer}
+#G .ms input{width:20px;height:20px;flex:none;accent-color:var(--ok)}
+#G .ms span:nth-of-type(1){flex:1}
+#G .ms.done span:nth-of-type(1){text-decoration:line-through;color:var(--mut)}
+#G .mdue{font-size:12px;font-weight:600;white-space:nowrap}
+#G .ret{margin-top:8px;padding:8px;border-radius:10px;background:#fff4e6;color:#a64600;font-size:14px}
+#G .sn{margin-top:8px;padding:8px;border-radius:10px;background:#f3f0ff;color:#5f3dc4;font-size:14px}
+#G .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+#G .box{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+#G .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+#G .sc{border-radius:14px;padding:10px 12px;background:#fff;border:1px solid var(--bd);border-top:5px solid var(--pc)}
+#G .sc b{font-size:16px}
+#G .sc .n{font-size:13px;color:var(--mut);margin-top:2px}
+#G .sc .n .l{color:var(--warn);font-weight:700}
+#G .sc .n .s{color:#f08c00;font-weight:700}
+#G .sc .n .p{color:#7048e8;font-weight:700}
+#G .alert{display:block;width:100%;text-align:left;font:inherit;border:0;padding:12px;border-radius:12px;background:#ffe3e3;color:#a61e1e;font-weight:700;margin-bottom:12px;font-size:15px;cursor:pointer}
+#G .alert.on{background:#e03131;color:#fff}
+#G .alert small{font-weight:600;opacity:.85}
+#G .msrow{display:flex;gap:6px;align-items:center;margin-top:6px}
+#G .msrow input[type=text]{flex:1}
+#G .err{color:var(--warn);font-size:14px;margin-top:6px}
+#G .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+#G .cal .h{text-align:center;font-size:12px;font-weight:700;color:var(--mut);padding:4px 0}
+#G .cd{min-height:78px;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:3px;cursor:pointer;overflow:hidden}
+#G .cd.out{opacity:.4}
+#G .cd.today{border:2px solid var(--ac)}
+#G .cd.sel{background:#e7f5ff}
+#G .cd .dn{font-size:12px;font-weight:700}
+#G .ci{font-size:10.5px;line-height:1.25;padding:1px 3px;margin-top:2px;border-radius:4px;background:color-mix(in srgb,var(--c) 16%,#fff);color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+#G .more{font-size:10.5px;color:var(--mut)}
+#G .dl{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--bd);font-size:14px}
+#G .dl .x{flex:1}
+#G .login{max-width:360px;margin:20px auto}
+#G .login label{display:block;margin-top:10px;font-size:14px;color:var(--mut)}
+#G .login input,#G .login select{width:100%;margin-top:4px}
+#G .pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#G .pick .btn{padding:14px;font-size:17px}
+#G input[type=date],#G input[type=time]{min-height:44px;width:100%;-webkit-appearance:none;appearance:none;background-color:#fff;text-align:left}
+#G input[type=date]{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath fill='%236b7385' d='M4 0h1v2h6V0h1v2h3v14H1V2h3zM2 6v9h12V6z'/%3E%3C/svg%3E") no-repeat right 10px center;padding-right:32px}
+#G input[type=date]::-webkit-calendar-picker-indicator{opacity:0;cursor:pointer}
+#G .qk{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#G .qk .chip{padding:6px 10px}
+#G .picked{margin-top:8px;padding:8px 10px;border-radius:10px;background:#e7f5ff;color:#1864ab;font-size:14px}
+/* ===== Chấm điểm ===== */
+#S{--bg:#fff8ef;--fg:#2b2233;--mut:#7a6f85;--card:#fff;--bd:#f0e3d2;--ac:#ff8a3d;--ok:#1f9d55;--warn:#d9480f;--star:#f5b301}
+#S *{box-sizing:border-box}
+#S{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom,0)}
+#S main{max-width:760px;margin:0 auto;padding:12px}
+#S .bn{margin:12px 12px 0;padding:10px 12px;border-radius:12px;background:#fff3bf;border:1px solid #ffe066;font-size:14px}
+#S .bn.err{background:#ffe3e3;border-color:#ffa8a8}
+#S .card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+#S h2{font-size:18px;margin:0 0 10px}
+#S h3{font-size:16px;margin:14px 0 8px}
+#S .mut{color:var(--mut);font-size:14px}
+#S .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#S .between{justify-content:space-between}
+#S .btn{font:inherit;font-weight:600;border:1px solid var(--bd);background:#fff;color:var(--fg);padding:9px 14px;border-radius:12px;cursor:pointer}
+#S .btn.main{background:var(--ac);border-color:var(--ac);color:#fff;width:100%;padding:13px;font-size:17px;margin-top:10px}
+#S .btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+#S .btn.no{color:var(--warn);border-color:var(--warn)}
+#S .btn.sm{padding:5px 10px;font-size:13px;border-radius:9px}
+#S .btn:disabled{opacity:.5;cursor:not-allowed}
+#S input,#S select,#S textarea{font:inherit;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:#fff;color:var(--fg);min-width:0}
+#S .hero{border-radius:20px;padding:18px;color:#fff;background:linear-gradient(135deg,var(--c),#ffb347);margin-bottom:12px;text-align:center}
+#S .hero .big{font-size:24px;font-weight:800}
+#S .hero .stars{font-size:44px;font-weight:900;line-height:1.1;margin-top:4px}
+#S .hero .sub{opacity:.9;font-size:14px}
+#S .prog{background:rgba(255,255,255,.35);height:10px;border-radius:99px;overflow:hidden;margin:10px auto 4px;max-width:340px}
+#S .prog i{display:block;height:100%;background:#fff}
+#S .task{display:flex;align-items:center;gap:10px;padding:12px;border:2px solid var(--bd);border-radius:14px;margin-top:10px;cursor:pointer;background:#fff}
+#S .task.on{border-color:var(--ok);background:#ebfbee}
+#S .task input{width:24px;height:24px;accent-color:var(--ok);flex:none}
+#S .task .tn{flex:1;font-weight:600}
+#S .pts{font-weight:800;color:var(--ac);white-space:nowrap}
+#S .note{width:100%;margin-top:6px;font-size:14px}
+#S .info{background:#ebfbee;border-radius:12px;padding:10px;font-size:14px;margin:10px 0 0}
+#S .rw{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--bd);border-radius:14px;margin-top:8px}
+#S .rw.ok{border-color:var(--star);background:#fff9db}
+#S .rw .ic{font-size:30px}
+#S .rw>div:nth-child(2){flex:1}
+#S .res{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed var(--bd)}
+#S .tot{font-size:22px;font-weight:900;text-align:center;margin-top:10px}
+#S .st{color:var(--star);letter-spacing:2px}
+#S table{width:100%;border-collapse:collapse;font-size:14px}
+#S th,#S td{padding:7px 6px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+#S th{color:var(--mut);font-weight:600}
+#S .kids{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px}
+#S .kc{border-radius:16px;padding:14px;color:#fff;background:linear-gradient(135deg,var(--c),#ffb347)}
+#S .kc .n{font-size:20px;font-weight:800}
+#S .kc .s{font-size:32px;font-weight:900}
+#S .gt{padding:10px 0;border-bottom:1px dashed var(--bd)}
+#S .gt .row input[type=number]{width:72px;text-align:center;font-weight:700}
+#S .rep{font-size:13px;margin:2px 0 6px}
+#S .rep.y{color:var(--ok)}
+#S .rep.n{color:var(--mut)}
+#S .pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+#S .p-wait{background:#fff3bf;color:#8a5a00}
+#S .p-ok{background:#d3f9d8;color:#1b6e35}
+#S .p-no{background:#ffe3e3;color:#a61e1e}
+#S .p-sub{background:#e7f5ff;color:#1864ab}
+#S .login{max-width:360px;margin:20px auto}
+#S .login .who{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+#S .login .who .btn{padding:16px;font-size:18px}
+#S .login label{display:block;margin-top:10px;font-size:14px;color:var(--mut)}
+#S .login input,#S .login select{width:100%;margin-top:4px}
+#S .rb{padding:8px 10px;border:1px solid var(--bd);border-radius:12px;margin-top:6px}
+#S .rb.ok{border-color:var(--star);background:#fff9db}
+#S .bar{height:10px;background:#f1e7da;border-radius:99px;overflow:hidden;margin-top:6px}
+#S .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--star),var(--ac))}
+#S .goal .res{font-size:14px;padding:5px 0}
+#S .tsum{text-align:center;font-size:17px;padding:8px;background:#fff9db;border-radius:12px;margin-bottom:8px}
+#S table.chk{margin-top:6px;font-size:14px}
+#S table.chk td{padding:4px 4px;border-bottom:1px dashed var(--bd)}
+#S .verdict{margin-top:6px;font-weight:700;color:var(--mut)}
+#S .verdict.ok{color:var(--ok)}
+#S .wk{border:1px solid var(--bd);border-radius:12px;padding:8px 10px;margin-top:8px}
+#S .wk.now{border-color:var(--ac);background:#fff4e6}
+#S .flow{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:14px}
+#S .flow .plus{color:var(--ok)}
+#S .flow .minus{color:var(--warn)}
+#S main{max-width:820px}
+</style>
+</head>
+<body data-top="S">
+<header><div class="logo">🏠 Nhà MITU & MIHE</div><div id="who"></div></header>
+<div id="tabs"><button data-top="G">📋 Giao việc</button><button data-top="S">⭐ Chấm điểm</button></div>
+<div id="G"><div id="G-banner"></div><nav id="G-nav"></nav><main id="G-app"></main></div>
+<div id="S"><div id="S-banner"></div><main id="S-app"></main></div>
+<div id="toast"></div>
+<script>
+(function(){
+  var h = location.hash, t = h === "#giaoviec" ? "G" : h === "#chamdiem" ? "S" : null;
+  try { t = t || localStorage.getItem("nha_tab") || "S"; } catch(e){ t = t || "S"; }
+  function set(x){ document.body.dataset.top = x; [].forEach.call(document.querySelectorAll("#tabs button"), function(b){ b.classList.toggle("on", b.dataset.top === x); }); try { localStorage.setItem("nha_tab", x); } catch(e){} }
+  set(t);
+  document.getElementById("tabs").addEventListener("click", function(e){ var b = e.target.closest("[data-top]"); if (b){ set(b.dataset.top); scrollTo(0,0); } });
+  function hh(){ var hd = document.querySelector("header"); document.body.style.setProperty("--hh", hd.offsetHeight + "px"); }
+  addEventListener("resize", hh); new ResizeObserver(hh).observe(document.querySelector("header"));
+})();
+</script>
+<script type="module">
+/* ================= GIAO VIỆC ================= */
+
+/* ================== CẤU HÌNH (sửa ở đây) ================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyBFGpijOAjP-u-9lBBTuR21ucL_jwb-bDo",
+  authDomain: "point-for-2-clownfish.firebaseapp.com",
+  projectId: "point-for-2-clownfish",
+  storageBucket: "point-for-2-clownfish.firebasestorage.app",
+  messagingSenderId: "363489985018",
+  appId: "1:363489985018:web:e536013eb20ed41ef0a443",
+  measurementId: "G-6TZKN2MXVD"
+};
+// Các con đăng nhập không cần gõ mật khẩu: phần mềm tự dùng "pw" (phải trùng mật khẩu đặt trong Firebase).
+// Người dùng — email phải khớp với tài khoản trong Firebase và với file firestore.rules
+const PEOPLE = {
+  BO:   { name: "Bố",   email: "bodung@cahe.com",  role: "parent", emoji: "👨", color: "#1c7ed6" },
+  ME:   { name: "Mẹ",   email: "methanh@cahe.com", role: "parent", emoji: "👩", color: "#d6336c" },
+  MITU: { name: "MITU", email: "mitu@cahe.com", pw: "mitu-cahe-2026",    role: "kid",    emoji: "🦊", color: "#f76707" },
+  MIHE: { name: "MIHE", email: "mihe@cahe.com", pw: "mihe-cahe-2026",    role: "kid",    emoji: "🐰", color: "#7048e8" }
+};
+const BOTH = { name: "Bố & Mẹ", emoji: "👨‍👩", color: "#2b8a3e" };  // việc chung của bố mẹ
+const SOON_DAYS = 2;
+const TASK_STAR = 0.5; // con xong đúng hạn, bố mẹ duyệt → cộng sao vào phần mềm chấm điểm   // còn từ 2 ngày trở xuống thì tô cam "sắp đến hạn"
+/* ================== HẾT CẤU HÌNH ================== */
+
+const mode = firebaseConfig && !/[?&]demo=1/.test(location.search) ? "fb" : "local";
+const S = { tasks: {} };
+let authReady = mode !== "fb", onlyLate = false;
+let me = null, api = null, tab = null, fWho = "", form = null, formErr = "", openAct = null, actNote = "", delConfirm = null,
+    calY = new Date().getFullYear(), calM = new Date().getMonth(), calWho = "", selDay = null, showDone = false,
+    pendingRender = false, loginErr = "", bootErr = "";
+const $ = id => document.getElementById(id);
+const KIDS = Object.keys(PEOPLE).filter(k => PEOPLE[k].role === "kid");
+const PARENT_KEYS = ["BO", "ME", "BOME"];
+const ST = { late: { l: "Trễ hạn", c: "#e03131" }, soon: { l: "Sắp đến hạn", c: "#f08c00" }, ok: { l: "Đang làm", c: "#1c7ed6" }, sub: { l: "Chờ duyệt", c: "#7048e8" }, done: { l: "Đã xong", c: "#2f9e44" } };
+const RANK = { late: 0, soon: 1, ok: 2, sub: 3, done: 4 };
+
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function toast(s){ const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2200); }
+function who(k){ return PEOPLE[k] || (k === "BOME" ? BOTH : { name: k, emoji: "", color: "#868e96" }); }
+function chip(k){ const p = who(k); return '<span class="who" style="--pc:'+p.color+'">'+p.emoji+' '+esc(p.name)+'</span>'; }
+function isParent(){ return !!me && me.role === "parent"; }
+function fs(n){ return String(n).replace(".", ","); }
+function onTime(t){ return !!t.submittedAt && !!t.due && t.submittedAt <= dueTs(t.due, t.time); }
+function isKidTask(t){ return KIDS.includes(t.assignee); }
+function canSee(t){ return isParent() || (me && t.assignee === me.key); }
+function lastWho(){ try { return localStorage.getItem("nha_last_who") || ""; } catch(e){ return ""; } }
+function syncPw(){ const e = $("l-e"), w = $("l-pw"); if (e && w){ const x = whoIs(e.value); w.style.display = x && PEOPLE[x.key].pw ? "none" : ""; } }
+document.addEventListener("change", e => { if (e.target.id === "l-e") syncPw(); });
+function whoIs(email){ email = (email||"").toLowerCase(); for (const k in PEOPLE) if (PEOPLE[k].email.toLowerCase() === email) return { key:k, role:PEOPLE[k].role, name:PEOPLE[k].name }; return null; }
+
+/* ---------- Ngày giờ ---------- */
+function ymd(d){ d = d || new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function pd(s){ const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); }
+function dueTs(due, time){ if (!due) return Infinity; const d = pd(due); if (time){ const [h,mi] = time.split(":").map(Number); d.setHours(h, mi); } else d.setHours(23,59,59); return d.getTime(); }
+function dayDiff(due){ return Math.round((pd(due) - pd(ymd())) / 864e5); }
+function relTxt(due, time){ const n = dayDiff(due); if (n < 0) return "trễ " + (-n) + " ngày"; if (n === 0) return time && Date.now() > dueTs(due, time) ? "đã quá giờ" : "hôm nay"; if (n === 1) return "ngày mai"; return "còn " + n + " ngày"; }
+function stOf(due, time, done){ if (done) return "done"; if (!due) return "ok"; if (Date.now() > dueTs(due, time)) return "late"; return dayDiff(due) <= SOON_DAYS ? "soon" : "ok"; }
+function taskSt(t){ return t.status === "done" ? "done" : t.status === "submitted" ? "sub" : stOf(t.due, t.time, false); }
+function fmtDue(due, time){ const d = pd(due); return ["CN","T2","T3","T4","T5","T6","T7"][d.getDay()]+" "+String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+(time ? " · "+time : ""); }
+function fmtTs(ts){ const d = new Date(ts); return d.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+" "+d.toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit"}); }
+
+/* ---------- Lưu trữ ---------- */
+async function initFirebase(){
+  const B = "https://www.gstatic.com/firebasejs/10.12.2/";
+  const [{ initializeApp, getApps, getApp }, A, F] = await Promise.all([ import(B+"firebase-app.js"), import(B+"firebase-auth.js"), import(B+"firebase-firestore.js") ]);
+  const app = getApps().length ? getApp() : initializeApp(firebaseConfig), auth = A.getAuth(app), db = F.getFirestore(app), col = F.collection(db, "tasks");
+  api = {
+    login: (e,p) => A.signInWithEmailAndPassword(auth, e, p),
+    logout: () => A.signOut(auth),
+    add: o => F.addDoc(col, o),
+    upd: (id,o) => F.updateDoc(F.doc(db,"tasks",id), o),
+    del: id => F.deleteDoc(F.doc(db,"tasks",id)),
+    award: (id,o) => F.setDoc(F.doc(db,"taskStars",id), o),
+    unaward: id => F.deleteDoc(F.doc(db,"taskStars",id))
+  };
+  let unsub = null;
+  setTimeout(() => { if (!authReady){ authReady = true; render(); } }, 8000);
+  A.onAuthStateChanged(auth, u => {
+    authReady = true;
+    if (unsub){ unsub(); unsub = null; } S.tasks = {};
+    if (!u){ me = null; render(); return; }
+    me = whoIs(u.email); try { localStorage.setItem("nha_last_who", u.email); } catch(e){}
+    if (!me){ loginErr = "Tài khoản " + u.email + " chưa có trong phần CẤU HÌNH."; A.signOut(auth); return; }
+    tab = me.role === "parent" ? "kids" : "list";
+    const q = me.role === "parent" ? col : F.query(col, F.where("assignee", "==", me.key));
+    unsub = F.onSnapshot(q, s => { S.tasks = {}; s.forEach(d => S.tasks[d.id] = d.data()); render(); }, e => { bootErr = "Không đọc được dữ liệu: " + (e.code || e.message) + ". Kiểm tra đã dán file firestore.rules mới vào Firebase chưa."; render(); });
+    render();
+  });
+}
+function initLocal(){
+  const K = "giaoviec_demo_v1";
+  const load = () => { try { S.tasks = (JSON.parse(localStorage.getItem(K)) || {}).tasks || {}; } catch(e){} };
+  const persist = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch(e){} render(); dispatchEvent(new Event("nha-data")); };
+  load();
+  api = {
+    login: async e => { me = whoIs(e); tab = me.role === "parent" ? "kids" : "list"; try { sessionStorage.setItem("gv_me", e); } catch(_){} render(); dispatchEvent(new CustomEvent("nha-auth", { detail: e })); },
+    logout: async () => { me = null; try { sessionStorage.removeItem("gv_me"); } catch(_){} render(); dispatchEvent(new CustomEvent("nha-auth", { detail: null })); },
+    add: async o => { S.tasks[uid()] = o; persist(); },
+    upd: async (id,o) => { Object.assign(S.tasks[id], o); persist(); },
+    del: async id => { delete S.tasks[id]; persist(); },
+    award: async (id,o) => { S.awards = S.awards || {}; S.awards[id] = o; persist(); },
+    unaward: async id => { if (S.awards) delete S.awards[id]; persist(); }
+  };
+  addEventListener("storage", e => { if (e.key === K){ load(); render(); } });
+  try { const e = sessionStorage.getItem("gv_me"); if (e){ me = whoIs(e); tab = me && me.role === "parent" ? "kids" : "list"; } } catch(_){}
+}
+async function run(p, ok){ try { await p; if (ok) toast(ok); } catch(e){ toast("Lỗi: " + (e.code || e.message)); } }
+
+/* ---------- Thêm vào lịch điện thoại (.ics) ---------- */
+function icsEsc(s){ return String(s || "").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n"); }
+function icsEvent(id, title, desc, due, time){
+  const d = due.replace(/-/g,""), now = new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+  let s = "BEGIN:VEVENT\r\nUID:" + id + "@giaoviec\r\nDTSTAMP:" + now + "\r\n";
+  if (time) s += "DTSTART:" + d + "T" + time.replace(":","") + "00\r\nDURATION:PT30M\r\n";
+  else s += "DTSTART;VALUE=DATE:" + d + "\r\nDTEND;VALUE=DATE:" + ymd(new Date(pd(due).getTime() + 864e5)).replace(/-/g,"") + "\r\n";
+  s += "SUMMARY:" + icsEsc(title) + "\r\n" + (desc ? "DESCRIPTION:" + icsEsc(desc) + "\r\n" : "");
+  s += "BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:" + icsEsc(title) + "\r\nTRIGGER:" + (time ? "-P1D" : "-PT15H") + "\r\nEND:VALARM\r\n";
+  if (time) s += "BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:" + icsEsc(title) + "\r\nTRIGGER:-PT1H\r\nEND:VALARM\r\n";
+  return s + "END:VEVENT\r\n";
+}
+function taskEvents(id, t){
+  const tag = isParent() ? "[" + who(t.assignee).name + "] " : "";
+  let s = t.due ? icsEvent(id, "⏰ " + tag + t.title, t.note, t.due, t.time) : "";
+  (t.milestones || []).forEach(m => { if (m.due && !m.done) s += icsEvent(id + "-" + m.id, "◆ " + tag + m.title + " (" + t.title + ")", "Mốc của việc: " + t.title, m.due, null); });
+  return s;
+}
+function downloadIcs(body, name){
+  const txt = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//GiaoViec//VI\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\n" + body + "END:VCALENDAR\r\n";
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "text/calendar;charset=utf-8" }));
+  a.download = name + ".ics"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast("Đã tạo file lịch. Mở file để thêm vào Lịch điện thoại 📅");
+}
+
+/* ---------- Giao diện ---------- */
+function render(){
+  const ae = document.activeElement;
+  if (ae && ae.closest && ae.closest("#G-app") && (ae.tagName === "TEXTAREA" || (ae.tagName === "INPUT" && !/checkbox|date|time/.test(ae.type)))){ pendingRender = true; return; }
+  pendingRender = false;
+  let b = "";
+  if (mode === "local") b += '<div class="bn">🧪 <b>Chế độ dùng thử:</b> dữ liệu chỉ lưu trên máy này.</div>';
+  if (bootErr) b += '<div class="bn err">'+esc(bootErr)+'</div>';
+  $("G-banner").innerHTML = b;
+  $("who").innerHTML = me ? chip(me.key) + ' <button class="btn" style="padding:3px 8px;font-size:12px" data-act="logout">Đăng xuất</button>' : "";
+  $("G-nav").innerHTML = me ? navHTML() : "";
+  document.body.classList.toggle("in", !!me);
+  $("G-app").innerHTML = !authReady ? '<div class="card" style="max-width:360px;margin:40px auto;text-align:center"><div style="font-size:34px">⏳</div><b>Đang mở…</b><p class="mut" style="margin:6px 0 0">Đang kiểm tra tài khoản đã đăng nhập</p></div>' : !me ? loginHTML() : tab === "cal" ? calHTML() : isParent() ? (tab === "mine" ? parentMineHTML() : tab === "review" ? reviewHTML() : parentKidsHTML()) : kidHTML();
+  syncPw();
+}
+document.addEventListener("focusout", () => setTimeout(() => { if (pendingRender) render(); }, 0));
+
+function navHTML(){
+  const nSub = Object.values(S.tasks).filter(t => t.status === "submitted").length;
+  const L = f => { const n = Object.values(S.tasks).filter(t => f(t) && taskSt(t) === "late").length; return n ? '<span class="badge">'+n+'</span>' : ''; };
+  const tabs = isParent() ? [["kids","👧 Việc của con" + L(isKidTask)],["mine","👨‍👩 Việc bố mẹ" + L(t => PARENT_KEYS.includes(t.assignee))],["review","⏳ Chờ duyệt" + (nSub ? '<span class="badge">'+nSub+'</span>' : '')],["cal","📅 Lịch"]] : [["list","📋 Việc của con" + L(t => t.assignee === me.key)],["cal","📅 Lịch"]];
+  return tabs.map(([k,l]) => '<button class="'+(tab === k ? 'act' : '')+'" data-act="tab" data-k="'+k+'">'+l+'</button>').join("");
+}
+
+function loginHTML(){
+  if (mode === "local") return '<div class="card login"><h2>Ai đang dùng?</h2><div class="pick">' + Object.keys(PEOPLE).map(k => '<button class="btn" data-act="pick" data-e="'+esc(PEOPLE[k].email)+'">'+PEOPLE[k].emoji+' '+esc(PEOPLE[k].name)+'</button>').join("") + '</div></div>';
+  return '<div class="card login"><h2>Đăng nhập</h2><label>Bạn là<select id="l-e">' + Object.keys(PEOPLE).map(k => '<option value="'+esc(PEOPLE[k].email)+'"'+(PEOPLE[k].email === lastWho() ? ' selected' : '')+'>'+PEOPLE[k].emoji+' '+esc(PEOPLE[k].name)+'</option>').join("") + '</select></label>' +
+    '<label id="l-pw">Mật khẩu (bố mẹ)<input id="l-p" type="password" autocomplete="current-password"></label><button class="btn pri big" style="margin-top:12px" data-act="login">Đăng nhập</button>' +
+    (loginErr ? '<p class="err">'+esc(loginErr)+'</p>' : '') + '<p class="mut">Các con chỉ cần chọn tên rồi bấm Đăng nhập. Một lần đăng nhập dùng cho cả Giao việc và Chấm điểm.</p></div>';
+}
+
+function btn(act, id, label, cls, extra){ return '<button class="btn '+(cls||'')+'" data-act="'+act+'" data-id="'+id+'"'+(extra||'')+'>'+label+'</button>'; }
+function noteBox(id, kind, ph, label){
+  return '<div class="box"><textarea id="an" placeholder="'+esc(ph)+'">'+esc(actNote)+'</textarea><div class="row">'+btn(kind === "sub" ? "sendsub" : "sendret", id, label, kind === "sub" ? "ok" : "no")+btn("closeact", id, "Hủy")+'</div></div>';
+}
+function canTick(t){ return isParent() ? t.status !== "done" : t.assignee === me.key && t.status === "todo"; }
+
+function taskCard(id, t){
+  const st = taskSt(t), ms = t.milestones || [], nd = ms.filter(m => m.done).length;
+  let h = '<div class="tk'+(st === "done" ? ' done' : '')+'" style="--c:'+ST[st].c+'"><div class="row between"><div><b class="tt">'+esc(t.title)+'</b> '+(isParent() ? chip(t.assignee) : '')+'</div><span class="pill">'+ST[st].l+'</span></div>';
+  if (t.status === "done"){
+    const fin = (isKidTask(t) ? t.submittedAt : 0) || t.doneAt;
+    const late = t.due && fin > dueTs(t.due, t.time);
+    h += '<div class="due">✅ Xong lúc '+fmtTs(fin)+(t.due ? ' · <b style="color:'+(late ? ST.late.c : ST.done.c)+'">'+(late ? 'trễ hạn' : 'đúng hạn')+'</b>' : '')+(isKidTask(t) && onTime(t) ? ' · <b style="color:#e8a400">⭐ +'+fs(TASK_STAR)+' sao</b>' : '')+'</div>';
+  } else if (t.due) h += '<div class="due">⏰ Hạn chót: <b>'+fmtDue(t.due, t.time)+'</b> <span class="rel">('+relTxt(t.due, t.time)+')</span>'+(isKidTask(t) && st !== "late" && !(t.status === "submitted" && !onTime(t)) ? ' <span class="mut">· xong đúng hạn ⭐ +'+fs(TASK_STAR)+'</span>' : '')+'</div>';
+  if (t.note) h += '<div class="nt">'+esc(t.note)+'</div>';
+  if (ms.length){
+    h += '<div class="ms-h">Các mốc · '+nd+'/'+ms.length+'</div><div class="pbar"><i style="width:'+Math.round(nd / ms.length * 100)+'%"></i></div>';
+    h += ms.map((m,i) => { const s = stOf(m.due, null, m.done || t.status === "done");
+      return '<label class="ms'+(m.done ? ' done' : '')+'"><input type="checkbox" data-ms="'+id+'" data-i="'+i+'"'+(m.done ? ' checked' : '')+(canTick(t) ? '' : ' disabled')+'><span>'+esc(m.title)+'</span>' +
+        (m.due ? '<span class="mdue" style="color:'+ST[s].c+'">'+fmtDue(m.due)+' · '+(m.done ? 'xong' : relTxt(m.due))+'</span>' : '') + '</label>'; }).join("");
+  }
+  if (t.status === "todo" && t.returnNote) h += '<div class="ret">⟲ Bố mẹ trả lại: '+esc(t.returnNote)+'</div>';
+  if (t.status !== "todo" && t.submitNote) h += '<div class="sn">💬 Con báo: '+esc(t.submitNote)+'</div>';
+
+  let a = "";
+  if (!isParent()){
+    if (t.status === "todo") a += openAct === id + ":sub" ? noteBox(id, "sub", "Con kể thêm cho bố mẹ (không bắt buộc)", "📨 Gửi bố mẹ duyệt") : btn("open", id, "✅ Báo đã xong", "ok", ' data-k="sub"');
+    else if (t.status === "submitted") a += '<span class="mut">⏳ Đang chờ bố mẹ duyệt</span>';
+  } else {
+    if (isKidTask(t) && t.status === "submitted"){
+      a += btn("approve", id, "✔ Duyệt", "ok");
+      a += openAct === id + ":ret" ? noteBox(id, "ret", "Con cần làm thêm gì?", "⟲ Trả lại cho con") : btn("open", id, "⟲ Trả lại", "no", ' data-k="ret"');
+    }
+    if (!isKidTask(t)) a += t.status === "done" ? btn("reopen", id, "↺ Làm lại") : btn("pdone", id, "✅ Xong", "ok");
+    else if (t.status === "done") a += btn("reopen", id, "↺ Mở lại");
+    a += btn("edit", id, "✎ Sửa");
+    a += delConfirm === id ? btn("ddo", id, "Chắc chắn xóa?", "no") : btn("dopen", id, "🗑");
+  }
+  if (t.status !== "done" && (t.due || ms.some(m => m.due))) a += btn("ics", id, "📅 Thêm vào lịch");
+  return h + '<div class="acts">'+a+'</div></div>';
+}
+
+function listHTML(entries, emptyMsg){
+  const act = entries.filter(([,t]) => t.status !== "done").sort((a,b) => RANK[taskSt(a[1])] - RANK[taskSt(b[1])] || dueTs(a[1].due, a[1].time) - dueTs(b[1].due, b[1].time));
+  const done = entries.filter(([,t]) => t.status === "done").sort((a,b) => (b[1].doneAt||0) - (a[1].doneAt||0));
+  let h = act.length ? act.map(([id,t]) => taskCard(id, t)).join("") : '<p class="mut">'+(emptyMsg || "Không có việc nào đang làm.")+'</p>';
+  if (done.length && !onlyLate) h += '<button class="btn" style="margin-top:4px" data-act="toggledone">'+(showDone ? '▲ Ẩn' : '▼ Xem')+' việc đã xong ('+done.length+')</button>' + (showDone ? '<div style="margin-top:10px">' + done.slice(0,30).map(([id,t]) => taskCard(id, t)).join("") + '</div>' : '');
+  if (act.some(([,t]) => t.due)) h += '<div style="margin-top:10px">' + btn("icsall", "", "📅 Thêm tất cả việc đang làm vào lịch", "", ' data-ids="'+act.map(([id]) => id).join(",")+'"') + '</div>';
+  return h;
+}
+function lateAlert(entries, who){
+  const n = entries.filter(([,t]) => taskSt(t) === "late").length;
+  if (onlyLate) return '<button class="alert on" data-act="late">⚠️ Đang xem '+n+' việc quá hạn'+(who ? ' của '+who : '')+' <small>· bấm để xem tất cả</small></button>';
+  return n ? '<button class="alert" data-act="late">⚠️ '+n+' việc'+(who ? ' của '+who : '')+' đã quá hạn <small>· bấm để xem</small></button>' : '';
+}
+function lateOnly(entries){ return onlyLate ? entries.filter(([,t]) => taskSt(t) === "late") : entries; }
+function counts(list){ const c = { open:0, late:0, soon:0, sub:0 }; list.forEach(t => { const s = taskSt(t); if (s !== "done") c.open++; if (s === "late") c.late++; if (s === "soon") c.soon++; if (s === "sub") c.sub++; }); return c; }
+function sumCard(k, list){
+  const c = counts(list), p = who(k);
+  return '<div class="sc" style="--pc:'+p.color+'"><b>'+p.emoji+' '+esc(p.name)+'</b><div class="n">'+c.open+' việc đang mở'+(c.late ? ' · <span class="l">'+c.late+' trễ</span>' : '')+(c.soon ? ' · <span class="s">'+c.soon+' sắp hạn</span>' : '')+(c.sub ? ' · <span class="p">'+c.sub+' chờ duyệt</span>' : '')+'</div></div>';
+}
+function chipsHTML(keys, cur, act){ return '<div class="chips"><button class="chip'+(cur ? '' : ' sel')+'" data-act="'+act+'" data-k="">Tất cả</button>' + keys.map(k => '<button class="chip'+(cur === k ? ' sel' : '')+'" data-act="'+act+'" data-k="'+k+'">'+who(k).emoji+' '+esc(who(k).name)+'</button>').join("") + '</div>'; }
+
+function parentKidsHTML(){
+  const all = Object.entries(S.tasks).filter(([,t]) => isKidTask(t));
+  if (onlyLate && !all.some(([,t]) => taskSt(t) === "late")) onlyLate = false;
+  let h = lateAlert(all, "các con");
+  h += '<div class="sum">' + KIDS.map(k => sumCard(k, all.filter(([,t]) => t.assignee === k).map(x => x[1]))).join("") + '</div>';
+  h += '<div class="card"><div class="row between" style="margin-bottom:8px"><h2 style="margin:0">Việc của con</h2>'+(form && form.scope === "kids" && !form.id ? '' : btn("new", "kids", "+ Giao việc mới", "pri"))+'</div>';
+  if (form && form.scope === "kids") h += formHTML();
+  h += chipsHTML(KIDS, fWho && KIDS.includes(fWho) ? fWho : "", "fwho");
+  const f = KIDS.includes(fWho) ? fWho : "";
+  return h + listHTML(lateOnly(all.filter(([,t]) => !f || t.assignee === f)), onlyLate ? "Không có việc quá hạn." : "Chưa giao việc nào. Bấm “+ Giao việc mới”.") + '</div>';
+}
+function parentMineHTML(){
+  const all = Object.entries(S.tasks).filter(([,t]) => PARENT_KEYS.includes(t.assignee));
+  if (onlyLate && !all.some(([,t]) => taskSt(t) === "late")) onlyLate = false;
+  let h = lateAlert(all, "bố mẹ");
+  h += '<div class="sum">' + PARENT_KEYS.map(k => sumCard(k, all.filter(([,t]) => t.assignee === k).map(x => x[1]))).join("") + '</div>';
+  h += '<div class="card"><div class="row between" style="margin-bottom:8px"><h2 style="margin:0">Việc của bố mẹ</h2>'+(form && form.scope === "mine" && !form.id ? '' : btn("new", "mine", "+ Thêm việc", "pri"))+'</div>';
+  if (form && form.scope === "mine") h += formHTML();
+  const f = PARENT_KEYS.includes(fWho) ? fWho : "";
+  h += chipsHTML(PARENT_KEYS, f, "fwho");
+  return h + listHTML(lateOnly(all.filter(([,t]) => !f || t.assignee === f)), onlyLate ? "Không có việc quá hạn." : "Chưa có việc nào. Bấm “+ Thêm việc”.") + '<p class="mut" style="margin-top:10px">🔒 Các con không xem được mục này.</p></div>';
+}
+function reviewHTML(){
+  const list = Object.entries(S.tasks).filter(([,t]) => t.status === "submitted").sort((a,b) => (a[1].submittedAt||0) - (b[1].submittedAt||0));
+  let h = '<div class="card"><h2>⏳ Con báo đã xong, chờ duyệt</h2>';
+  if (form && form.scope === "review") h += formHTML();
+  return h + (list.length ? list.map(([id,t]) => taskCard(id, t) + '<div class="mut" style="margin:-6px 0 12px">Gửi lúc '+fmtTs(t.submittedAt)+'</div>').join("") : '<p class="mut">Không có việc nào chờ duyệt.</p>') + '</div>';
+}
+function kidHTML(){
+  const mine = Object.entries(S.tasks).filter(([,t]) => t.assignee === me.key);
+  const c = counts(mine.map(x => x[1])), p = who(me.key);
+  let h = '<div class="sc" style="--pc:'+p.color+';margin-bottom:12px"><b style="font-size:20px">'+p.emoji+' Chào '+esc(p.name)+'!</b><div class="n" style="font-size:15px">Con có <b>'+c.open+'</b> việc cần làm'+(c.late ? ' · <span class="l">'+c.late+' việc trễ hạn</span>' : '')+(c.soon ? ' · <span class="s">'+c.soon+' việc sắp đến hạn</span>' : '')+'</div><div class="n">⭐ Mỗi việc xong <b>đúng hạn</b> (bố mẹ duyệt) được <b>+'+fs(TASK_STAR)+' sao</b> vào phần chấm điểm.</div></div>';
+  if (onlyLate && !c.late) onlyLate = false;
+  h += lateAlert(mine, "");
+  return h + '<div class="card"><h2>📋 Việc bố mẹ giao</h2>' + listHTML(lateOnly(mine), "Hiện con chưa có việc nào 🎉") + '</div>';
+}
+
+/* ---------- Form giao việc / sửa việc ---------- */
+function newForm(scope){ return { id:null, scope, title:"", assignee: scope === "kids" ? (KIDS.includes(fWho) ? fWho : KIDS[0]) : me.key, due:"", time:"", note:"", ms:[] }; }
+function formHTML(){
+  const f = form, opts = f.id ? Object.keys(PEOPLE).concat(["BOME"]) : f.scope === "kids" ? KIDS : PARENT_KEYS;
+  let h = '<div class="card" style="background:#f8fafc;border-color:var(--ac)"><h2>'+(f.id ? "✎ Sửa việc" : f.scope === "kids" ? "+ Giao việc cho con" : "+ Thêm việc")+'</h2>';
+  h += '<div class="row"><label class="f" style="flex:2">Tên việc *<input data-f="title" value="'+esc(f.title)+'" placeholder="Ví dụ: Ôn thi học kỳ môn Toán"></label>';
+  h += '<label class="f">Giao cho<select data-f="assignee">' + opts.map(k => '<option value="'+k+'"'+(f.assignee === k ? ' selected' : '')+'>'+who(k).emoji+' '+esc(who(k).name)+'</option>').join("") + '</select></label></div>';
+  const n = new Date(), dow = t => ymd(new Date(n.getFullYear(), n.getMonth(), n.getDate() + ((t - n.getDay() + 7) % 7)));
+  const QD = [["Hôm nay", ymd()], ["Ngày mai", ymd(new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1))], ["Thứ 7 này", dow(6)], ["Chủ nhật", dow(0)], ["1 tuần nữa", ymd(new Date(n.getFullYear(), n.getMonth(), n.getDate() + 7))], ["Cuối tháng", ymd(new Date(n.getFullYear(), n.getMonth() + 1, 0))]];
+  const QT = ["07:00", "11:30", "17:00", "19:00", "21:00"];
+  h += '<div class="ms-h">📅 Chọn ngày hạn chót *</div><div class="qk">' + QD.map(([l,v]) => '<button class="chip'+(f.due === v ? ' sel' : '')+'" data-act="qd" data-v="'+v+'">'+l+'</button>').join("") + '</div>';
+  h += '<label class="f" style="margin-top:6px">hoặc chọn ngày khác<input type="date" data-f="due" value="'+f.due+'"></label>';
+  h += '<div class="ms-h">🕐 Chọn giờ (không bắt buộc)</div><div class="qk"><button class="chip'+(f.time ? '' : ' sel')+'" data-act="qt" data-v="">Cả ngày</button>' + QT.map(v => '<button class="chip'+(f.time === v ? ' sel' : '')+'" data-act="qt" data-v="'+v+'">'+v+'</button>').join("") + '</div>';
+  h += '<label class="f" style="margin-top:6px">hoặc chọn giờ khác<input type="time" data-f="time" value="'+f.time+'"></label>';
+  h += '<div class="picked">'+(f.due ? '📌 Hạn chót: <b>'+fmtDue(f.due, f.time)+'</b> ('+relTxt(f.due, f.time)+')' : '📌 Chưa chọn ngày hạn chót')+'</div>';
+  h += '<label class="f" style="margin-top:8px">Ghi chú<textarea data-f="note" placeholder="Yêu cầu, tài liệu cần dùng...">'+esc(f.note)+'</textarea></label>';
+  h += '<div class="ms-h">Các mốc (chia việc lớn thành từng bước)</div>' + f.ms.map((m,i) =>
+    '<div class="msrow"><input type="text" data-mi="'+i+'" data-mf="title" value="'+esc(m.title)+'" placeholder="Mốc '+(i+1)+'"><input type="date" style="width:150px" data-mi="'+i+'" data-mf="due" value="'+(m.due||"")+'"><button class="btn" data-act="msdel" data-i="'+i+'">✕</button></div>').join("");
+  h += '<button class="btn" style="margin-top:6px" data-act="msadd">+ Thêm mốc</button>';
+  if (KIDS.includes(f.assignee)) h += '<p class="mut" style="margin:8px 0 0">⭐ Con xong đúng hạn và được duyệt sẽ được +'+fs(TASK_STAR)+' sao.</p>';
+  if (formErr) h += '<p class="err">'+esc(formErr)+'</p>';
+  return h + '<div class="row" style="margin-top:12px">'+btn("save", "", f.id ? "💾 Lưu" : "✔ Giao việc", "pri")+btn("cancel", "", "Hủy")+'</div></div>';
+}
+async function saveForm(){
+  const f = form; formErr = "";
+  if (!f.title.trim()){ formErr = "Nhập tên việc."; render(); return; }
+  if (!f.due){ formErr = "Chọn hạn chót."; render(); return; }
+  const ms = f.ms.filter(m => m.title.trim()).map(m => ({ id: m.id || uid(), title: m.title.trim(), due: m.due || "", done: !!m.done, doneAt: m.doneAt || null }));
+  const bad = ms.find(m => m.due && m.due > f.due);
+  if (bad){ formErr = "Mốc “" + bad.title + "” có hạn sau hạn chót của việc."; render(); return; }
+  const o = { title: f.title.trim(), assignee: f.assignee, due: f.due, time: f.time || "", note: f.note.trim(), milestones: ms };
+  const p = f.id ? api.upd(f.id, o) : api.add(Object.assign(o, { status: "todo", createdBy: me.key, createdAt: Date.now() }));
+  const msg = f.id ? "Đã lưu" : isKidTask(o) ? "Đã giao việc cho " + who(o.assignee).name : "Đã thêm việc";
+  form = null; render(); run(p, msg);
+}
+
+/* ---------- Lịch tháng ---------- */
+function calItems(){
+  const L = {};
+  const add = (d, x) => (L[d] = L[d] || []).push(x);
+  Object.entries(S.tasks).forEach(([id,t]) => {
+    if (!canSee(t) || (calWho && t.assignee !== calWho)) return;
+    if (t.due) add(t.due, { id, t, label: t.title, time: t.time, st: taskSt(t), kind: "Hạn chót" });
+    (t.milestones || []).forEach(m => { if (m.due) add(m.due, { id, t, label: "◆ " + m.title, st: stOf(m.due, null, m.done || t.status === "done"), kind: "Mốc của: " + t.title }); });
+  });
+  return L;
+}
+function calHTML(){
+  const L = calItems(), first = new Date(calY, calM, 1), start = new Date(calY, calM, 1 - ((first.getDay() + 6) % 7)), today = ymd();
+  let h = '<div class="card">';
+  if (isParent()) h += chipsHTML(Object.keys(PEOPLE).concat(["BOME"]), calWho, "calwho");
+  h += '<div class="row between" style="margin-bottom:8px"><button class="btn" data-act="calp">‹</button><b style="font-size:17px">Tháng '+(calM+1)+'/'+calY+'</b><div class="row"><button class="btn" data-act="calt">Hôm nay</button><button class="btn" data-act="caln">›</button></div></div>';
+  h += '<div class="cal">' + ["T2","T3","T4","T5","T6","T7","CN"].map(d => '<div class="h">'+d+'</div>').join("");
+  for (let i = 0; i < 42; i++){
+    const d = new Date(start.getTime()); d.setDate(start.getDate() + i); const k = ymd(d), it = (L[k] || []).sort((a,b) => RANK[a.st] - RANK[b.st]);
+    h += '<div class="cd'+(d.getMonth() !== calM ? ' out' : '')+(k === today ? ' today' : '')+(k === selDay ? ' sel' : '')+'" data-act="day" data-d="'+k+'"><div class="dn">'+d.getDate()+'</div>' +
+      it.slice(0,3).map(x => '<div class="ci" style="--c:'+ST[x.st].c+'">'+esc(x.label)+'</div>').join("") + (it.length > 3 ? '<div class="more">+'+(it.length - 3)+'</div>' : '') + '</div>';
+  }
+  h += '</div><p class="mut" style="margin:8px 0 0">'+Object.keys(ST).map(s => '<span style="color:'+ST[s].c+';font-weight:700">■</span> '+ST[s].l).join(" &nbsp; ")+' · ◆ là mốc</p></div>';
+  if (selDay){
+    const it = L[selDay] || [];
+    h += '<div class="card"><h2>'+fmtDue(selDay)+'</h2>' + (it.length ? it.map(x => '<div class="dl"><span class="pill" style="--c:'+ST[x.st].c+'">'+ST[x.st].l+'</span><div class="x"><b>'+esc(x.label)+'</b>'+(x.time ? ' · '+x.time : '')+'<div class="mut">'+esc(x.kind)+'</div></div>'+(isParent() ? chip(x.t.assignee) : '')+'</div>').join("") : '<p class="mut">Không có việc nào đến hạn ngày này.</p>') + '</div>';
+  }
+  return h;
+}
+
+/* ---------- Sự kiện ---------- */
+document.addEventListener("click", async ev => {
+  const t = ev.target.closest("[data-act]"); if (!t || !t.closest("#G, header")) return;
+  const a = t.dataset.act, id = t.dataset.id, task = id && S.tasks[id];
+  if (a === "pick") return api.login(t.dataset.e);
+  if (a === "login"){ loginErr = ""; const e = $("l-e").value, w = whoIs(e), p = (w && PEOPLE[w.key].pw) || $("l-p").value; if (!p){ loginErr = "Nhập mật khẩu."; render(); return; }
+    try { await api.login(e, p); } catch(e){ loginErr = "Sai mật khẩu hoặc tài khoản chưa được tạo trong Firebase."; render(); } return; }
+  if (a === "logout"){ form = null; openAct = null; selDay = null; fWho = ""; calWho = ""; return api.logout(); }
+  if (a === "tab"){ tab = t.dataset.k; form = null; openAct = null; fWho = ""; onlyLate = false; render(); return; }
+  if (a === "late"){ onlyLate = !onlyLate; render(); scrollTo(0,0); return; }
+  if (a === "toggledone"){ showDone = !showDone; render(); return; }
+  if (a === "open"){ openAct = id + ":" + t.dataset.k; actNote = ""; render(); const n = $("an"); if (n) n.focus(); return; }
+  if (a === "closeact"){ openAct = null; render(); return; }
+  if (a === "ics" && task) return downloadIcs(taskEvents(id, task), "viec-" + task.title.slice(0,30).replace(/[^\p{L}\p{N}]+/gu, "-"));
+  if (a === "icsall"){ const ids = (t.dataset.ids || "").split(",").filter(x => S.tasks[x]); return downloadIcs(ids.map(x => taskEvents(x, S.tasks[x])).join(""), "tat-ca-viec"); }
+  if (a === "calp"){ calM--; if (calM < 0){ calM = 11; calY--; } selDay = null; render(); return; }
+  if (a === "caln"){ calM++; if (calM > 11){ calM = 0; calY++; } selDay = null; render(); return; }
+  if (a === "calt"){ const n = new Date(); calY = n.getFullYear(); calM = n.getMonth(); selDay = ymd(); render(); return; }
+  if (a === "day"){ selDay = selDay === t.dataset.d ? null : t.dataset.d; render(); return; }
+  if (a === "calwho"){ calWho = t.dataset.k; render(); return; }
+  if (a === "fwho"){ fWho = t.dataset.k; render(); return; }
+  if (a === "sendsub" && task && !isParent()){ openAct = null; return run(api.upd(id, { status: "submitted", submittedAt: Date.now(), submitNote: actNote.trim().slice(0,300) }), "Đã báo bố mẹ 👍"); }
+  if (!isParent()) return;
+  if (a === "new"){ form = newForm(id); formErr = ""; render(); return; }
+  if (a === "edit" && task){ form = { id, scope: tab === "mine" ? "mine" : tab === "review" ? "review" : "kids", title: task.title, assignee: task.assignee, due: task.due || "", time: task.time || "", note: task.note || "", ms: JSON.parse(JSON.stringify(task.milestones || [])) }; formErr = ""; render(); scrollTo(0,0); return; }
+  if (a === "cancel"){ form = null; formErr = ""; render(); return; }
+  if (a === "save") return saveForm();
+  if (a === "qd"){ form.due = t.dataset.v; render(); return; }
+  if (a === "qt"){ form.time = t.dataset.v; render(); return; }
+  if (a === "msadd"){ form.ms.push({ title:"", due:"" }); render(); return; }
+  if (a === "msdel"){ form.ms.splice(+t.dataset.i, 1); render(); return; }
+  if (!task) return;
+  if (a === "approve"){
+    const ok = isKidTask(task) && onTime(task), p = [api.upd(id, { status: "done", doneAt: Date.now(), doneBy: me.name, returnNote: "" })];
+    if (isKidTask(task)) p.push(ok ? api.award(id, { kid: task.assignee, title: task.title, stars: TASK_STAR, date: ymd(new Date(task.submittedAt)), at: Date.now(), by: me.name }) : api.unaward(id));
+    return run(Promise.all(p), ok ? "Đã duyệt ✔ · " + who(task.assignee).name + " được +" + fs(TASK_STAR) + " sao" : isKidTask(task) ? "Đã duyệt ✔ (trễ hạn, không cộng sao)" : "Đã duyệt ✔");
+  }
+  if (a === "sendret"){ if (!actNote.trim()){ toast("Ghi lý do trả lại cho con"); return; } openAct = null; return run(api.upd(id, { status: "todo", returnNote: actNote.trim().slice(0,300), returnedAt: Date.now() }), "Đã trả lại cho con"); }
+  if (a === "pdone") return run(api.upd(id, { status: "done", doneAt: Date.now(), doneBy: me.name }), "Đã hoàn thành ✅");
+  if (a === "reopen") return run(Promise.all([api.upd(id, { status: "todo", doneAt: null })].concat(isKidTask(task) ? [api.unaward(id)] : [])), "Đã mở lại việc" + (isKidTask(task) && onTime(task) ? " (thu lại " + fs(TASK_STAR) + " sao)" : ""));
+  if (a === "dopen"){ delConfirm = id; render(); setTimeout(() => { if (delConfirm === id){ delConfirm = null; render(); } }, 4000); return; }
+  if (a === "ddo"){ delConfirm = null; return run(Promise.all([api.del(id)].concat(isKidTask(task) ? [api.unaward(id)] : [])), "Đã xóa việc"); }
+});
+document.addEventListener("change", e => {
+  const el = e.target; if (!el.closest("#G")) return;
+  if (el.dataset.ms){
+    const id = el.dataset.ms, t = S.tasks[id]; if (!t || !canTick(t)) return;
+    const ms = JSON.parse(JSON.stringify(t.milestones || [])), m = ms[+el.dataset.i]; m.done = el.checked; m.doneAt = el.checked ? Date.now() : null;
+    run(api.upd(id, { milestones: ms }), el.checked ? "Xong mốc “" + m.title + "” 👏" : "");
+    return;
+  }
+  if (form && el.dataset.f){ form[el.dataset.f] = el.value; if (/due|time|assignee/.test(el.dataset.f)) render(); return; }
+  if (form && el.dataset.mf){ form.ms[+el.dataset.mi][el.dataset.mf] = el.value; return; }
+});
+document.addEventListener("input", e => {
+  const el = e.target; if (!el.closest("#G")) return;
+  if (el.id === "an") actNote = el.value;
+  if (form && el.dataset.f) form[el.dataset.f] = el.value;
+  if (form && el.dataset.mf) form.ms[+el.dataset.mi][el.dataset.mf] = el.value;
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "l-p"){ e.target.blur(); document.querySelector('[data-act="login"]').click(); } });
+
+/* ---------- Khởi động ---------- */
+if (mode === "fb") initFirebase().catch(e => { authReady = true; bootErr = "Không kết nối được Firebase: " + e.message; render(); });
+else initLocal();
+render();
+setInterval(() => { if (me) render(); }, 60000);  // cập nhật màu trễ hạn mỗi phút
+
+</script>
+<script type="module">
+/* ================= CHẤM ĐIỂM ================= */
+
+/* ================== CẤU HÌNH (sửa ở đây) ================== */
+
+// Dán đoạn firebaseConfig lấy từ Firebase vào thay cho null. Ví dụ:
+// const firebaseConfig = { apiKey:"...", authDomain:"...", projectId:"...", storageBucket:"...", messagingSenderId:"...", appId:"..." };
+// Để null thì phần mềm chạy ở chế độ dùng thử, dữ liệu chỉ lưu trên máy đang mở.
+const firebaseConfig = {
+  apiKey: "AIzaSyBFGpijOAjP-u-9lBBTuR21ucL_jwb-bDo",
+  authDomain: "point-for-2-clownfish.firebaseapp.com",
+  projectId: "point-for-2-clownfish",
+  storageBucket: "point-for-2-clownfish.firebasestorage.app",
+  messagingSenderId: "363489985018",
+  appId: "1:363489985018:web:e536013eb20ed41ef0a443",
+  measurementId: "G-6TZKN2MXVD"
+};
+
+// Tài khoản bố mẹ (email đăng nhập : tên hiển thị). Phải khớp với file firestore.rules.
+const PARENTS = { "bodung@cahe.com": "Bố", "methanh@cahe.com": "Mẹ" };
+
+// Các con: đăng nhập không cần gõ mật khẩu, phần mềm tự dùng "pw" (phải trùng mật khẩu đặt trong Firebase).
+// Các con, nhiệm vụ và điểm tối đa từng nhiệm vụ. Đổi "id" sẽ làm mất liên kết với điểm cũ, chỉ nên đổi "name" và "max".
+const KIDS = {
+  MITU: { name: "MITU", email: "mitu@cahe.com", pw: "mitu-cahe-2026", emoji: "🦊", color: "#ff7a45", tasks: [
+    { id: "baitap",    name: "Làm đủ bài tập đúng giờ",        max: 15 },
+    { id: "khongmay",  name: "Không sử dụng máy tính, iPad",   max: 30 },
+    { id: "phoihopba", name: "Phối hợp với Bà",                max: 15 },
+    { id: "dondep",    name: "Dọn dẹp nhà cửa ngăn nắp",       max: 20 },
+    { id: "trongem",   name: "Trông em cho bố mẹ",             max: 20 } ] },
+  MIHE: { name: "MIHE", email: "mihe@cahe.com", pw: "mihe-cahe-2026", emoji: "🐰", color: "#7c5cff", tasks: [
+    { id: "khongghi",  name: "Không bị ghi ở lớp",             max: 20 },
+    { id: "ngheloiba", name: "Nghe lời Bà",                    max: 20 },
+    { id: "danhrang",  name: "Đi đánh răng đúng giờ",          max: 20 },
+    { id: "dondep",    name: "Dọn dẹp nhà cửa",                max: 10 },
+    { id: "baitap",    name: "Làm đủ bài tập đúng giờ",        max: 30 } ] }
+};
+
+// Quy đổi điểm trong ngày ra sao (xét từ trên xuống).
+const STAR_RULES = [ { min: 100, stars: 3 }, { min: 90, stars: 2 }, { min: 80, stars: 1 } ];
+
+// Phần quà đổi bằng sao.
+const REWARDS = [
+  { id: "tv",       name: "Xem ti vi 30 phút",  stars: 5,  icon: "📺" },
+  { id: "ps4",      name: "Chơi PS4 30 phút",   stars: 10, icon: "🎮" },
+  { id: "timezone", name: "Đi chơi Timezone",   stars: 30, icon: "🎡" }
+];
+// Quà đồng đội: hai anh em gộp sao (chỉ áp dụng cho quà lớn).
+const TEAM_REWARDS = [
+  { id: "t_ps4",      name: "Chơi PS4 30 phút (cả hai)", stars: 15, icon: "🎮" },
+  { id: "t_timezone", name: "Đi chơi Timezone (cả hai)", stars: 50, icon: "🎡" }
+];
+// minShare: mỗi bé góp tối thiểu (1/3). Thưởng đồng đội: ngày cả hai đạt từ minScore được dayBonus sao/bé; mỗi streakDays ngày liền được thêm streakBonus sao/bé.
+const TEAM = { minShare: 1/3, minScore: 80, dayBonus: 1, streakDays: 7, streakBonus: 3 };
+/* ================== HẾT CẤU HÌNH ================== */
+
+const S = { days: {}, redeem: {}, tstars: {} };
+let authReady = !firebaseConfig;
+let propOpen = null, pickE = null, me = null, api = null, kidDate = ymd(), openGrade = null, pendingRender = false, loginErr = "", confirmR = null, bootErr = "";
+const drafts = {}, gdrafts = {};
+const mode = firebaseConfig ? "fb" : "local";
+const $ = id => document.getElementById(id);
+
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+function ymd(d){ d = d || new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function fmtDate(s){ const [y,m,d] = s.split("-"); const w = ["CN","T2","T3","T4","T5","T6","T7"][new Date(+y,m-1,+d).getDay()]; return w+" "+d+"/"+m; }
+function time(t){ const d = new Date(t); return d.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+" "+d.toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit"}); }
+function starsOf(total){ for (const r of STAR_RULES) if (total >= r.min) return r.stars; return 0; }
+function starIcons(n){ return n > 0 ? "⭐".repeat(Math.min(n,10)) + (n > 10 ? " ×"+n : "") : "–"; }
+function dayId(k, date){ return k + "_" + date; }
+function splitId(id){ const i = id.indexOf("_"); return [id.slice(0,i), id.slice(i+1)]; }
+function maxOf(k){ return KIDS[k].tasks.reduce((a,t) => a + t.max, 0); }
+function taskStars(k){ return Object.values(S.tstars).filter(x => x.kid === k).reduce((a,x) => a + (x.stars||0), 0); }
+function fs(n){ n = Math.round(n * 10) / 10; return String(n).replace(".", ","); }
+function earned(k){ return Object.values(S.days).filter(d => d.kid === k && d.gradedAt).reduce((a,d) => a + (d.stars||0) + (d.bonus||0), 0) + teamInfo().perKid + taskStars(k); }
+// Số sao một yêu cầu đổi quà trừ của bé k (0 nếu bị từ chối/hủy)
+function spentOf(r, k){
+  if (r.team){ const live = r.status === "pending" || r.status === "done" || (r.status === "proposed" && r.kid === k); return live && r.parts ? (r.parts[k] || 0) : 0; }
+  return r.kid === k && r.status !== "rejected" ? (r.stars || 0) : 0;
+}
+function spent(k){ return Object.values(S.redeem).reduce((a,r) => a + spentOf(r, k), 0); }
+function weekStart(s){ const [y,m,d] = s.split("-").map(Number), dt = new Date(y, m-1, d); dt.setDate(d - ((dt.getDay() + 6) % 7)); return ymd(dt); }
+function ddmm(s){ const [,m,d] = s.split("-"); return d+"/"+m; }
+// Tổng hợp theo tuần (thứ 2 → chủ nhật); sao dư được cộng dồn sang tuần sau
+function weekly(k){
+  const W = {}, ti = teamInfo(), w = s => W[s] || (W[s] = { days:0, pts:0, earn:0, team:0, spend:0, gifts:[] });
+  Object.values(S.days).forEach(d => { if (d.kid !== k || !d.gradedAt) return; const x = w(weekStart(d.date)); x.days++; x.pts += d.total || 0; x.earn += (d.stars||0) + (d.bonus||0); });
+  Object.entries(ti.byDate).forEach(([dt,n]) => { const x = w(weekStart(dt)); x.earn += n; x.team += n; });
+  Object.values(S.tstars).forEach(x => { if (x.kid !== k || !x.date) return; const y = w(weekStart(x.date)); y.earn += x.stars || 0; y.task = (y.task || 0) + (x.stars || 0); });
+  Object.values(S.redeem).forEach(r => { const n = spentOf(r, k); if (!n) return; const x = w(weekStart(ymd(new Date(r.at)))); x.spend += n; x.gifts.push(r.name); });
+  let bal = 0;
+  return Object.keys(W).sort().map(s => { const x = W[s]; x.start = s; x.open = bal; bal += x.earn - x.spend; x.close = bal; return x; }).reverse();
+}
+function weeklyHTML(k, n){
+  const L = weekly(k).slice(0, n || 8), cur = weekStart(ymd());
+  if (!L.length) return '<p class="mut">Chưa có dữ liệu.</p>';
+  return L.map(x => { const end = ymd(new Date(new Date(x.start + "T00:00").getTime() + 6*864e5));
+    return '<div class="wk'+(x.start === cur ? ' now' : '')+'"><div class="row between"><b>'+(x.start === cur ? 'Tuần này · ' : 'Tuần ')+ddmm(x.start)+'–'+ddmm(end)+'</b><span class="mut">'+x.days+' ngày chấm'+(x.days ? ' · TB '+Math.round(x.pts / x.days)+' điểm' : '')+'</span></div>' +
+      '<div class="flow"><span>Đầu tuần <b>'+fs(x.open)+'</b></span><span class="plus">+ nhận <b>'+fs(x.earn)+'</b>'+(x.team || x.task ? ' <small>('+(x.team ? '🤝'+x.team : '')+(x.team && x.task ? ' ' : '')+(x.task ? '📋'+fs(x.task) : '')+')</small>' : '')+'</span><span class="minus">− dùng <b>'+fs(x.spend)+'</b></span><span>= cuối tuần <b class="st">⭐ '+fs(x.close)+'</b></span></div>' +
+      (x.gifts.length ? '<div class="mut" style="font-size:13px">🎁 '+x.gifts.map(esc).join(", ")+'</div>' : '') + '</div>'; }).join("") +
+    '<p class="mut" style="margin:8px 0 0">Sao chưa dùng hết được giữ nguyên và cộng dồn sang tuần sau.</p>';
+}
+function nextDay(s){ const [y,m,d] = s.split("-").map(Number); return ymd(new Date(y, m-1, d+1)); }
+// Ngày cả hai cùng đạt từ TEAM.minScore, sao thưởng đồng đội mỗi bé, chuỗi ngày liền hiện tại
+function teamInfo(){
+  const ks = Object.keys(KIDS), by = {};
+  Object.values(S.days).forEach(d => { if (d.gradedAt && d.total >= TEAM.minScore) (by[d.date] = by[d.date] || {})[d.kid] = 1; });
+  const good = Object.keys(by).filter(dt => ks.every(k => by[dt][k])).sort();
+  let bonus = 0, run = 0, prev = null; const byDate = {};
+  good.forEach(dt => { run = prev && nextDay(prev) === dt ? run + 1 : 1; byDate[dt] = TEAM.dayBonus; if (run % TEAM.streakDays === 0){ bonus += TEAM.streakBonus; byDate[dt] += TEAM.streakBonus; } prev = dt; });
+  const streak = prev && (prev === ymd() || nextDay(prev) === ymd()) ? run % TEAM.streakDays : 0;
+  return { good: new Set(good), perKid: good.length * TEAM.dayBonus + bonus, streak, byDate };
+}
+function otherKid(k){ return Object.keys(KIDS).find(x => x !== k); }
+function minPart(cost){ return Math.ceil(cost * TEAM.minShare - 1e-9); }
+function partRange(k, cost){ const mp = minPart(cost); return { lo: Math.ceil(Math.max(mp, cost - balance(otherKid(k)))), hi: Math.floor(Math.min(balance(k), cost - mp)) }; }
+function kname(k){ return KIDS[k] ? KIDS[k].emoji + " " + KIDS[k].name : k; }
+function reqWho(r){ return r.team ? Object.keys(KIDS).map(k => KIDS[k].name).join(" + ") : (KIDS[r.kid] ? KIDS[r.kid].name : r.kid); }
+function reqParts(r){ return r.team && r.parts ? " (" + Object.keys(r.parts).map(k => (KIDS[k] ? KIDS[k].name : k) + " " + r.parts[k]).join(", ") + ")" : ""; }
+function balance(k){ return earned(k) - spent(k); }
+function lastWho(){ try { return localStorage.getItem("nha_last_who") || ""; } catch(e){ return ""; } }
+function kidPw(email){ for (const id in KIDS) if (KIDS[id].email.toLowerCase() === (email||"").toLowerCase()) return KIDS[id].pw || ""; return ""; }
+function syncPw(){ const e = $("l-e"), w = $("l-pw"); if (e && w && e.tagName === "SELECT") w.style.display = kidPw(e.value) ? "none" : ""; }
+document.addEventListener("change", e => { if (e.target.id === "l-e") syncPw(); });
+function whoIs(email){
+  email = (email||"").toLowerCase();
+  for (const e in PARENTS) if (e.toLowerCase() === email) return { role:"parent", name: PARENTS[e] };
+  for (const id in KIDS) if (KIDS[id].email.toLowerCase() === email) return { role:"kid", kid:id, name: KIDS[id].name };
+  return null;
+}
+function people(){ return [ ...Object.entries(PARENTS).map(([e,n]) => ({ email:e, name:n })), ...Object.values(KIDS).map(k => ({ email:k.email, name:k.emoji+" "+k.name })) ]; }
+function toast(s){ const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2200); }
+
+/* ---------- Lưu trữ ---------- */
+async function initFirebase(){
+  const V = "10.12.2", B = "https://www.gstatic.com/firebasejs/"+V+"/";
+  const [{ initializeApp, getApps, getApp }, A, F] = await Promise.all([ import(B+"firebase-app.js"), import(B+"firebase-auth.js"), import(B+"firebase-firestore.js") ]);
+  const app = getApps().length ? getApp() : initializeApp(firebaseConfig), auth = A.getAuth(app), db = F.getFirestore(app);
+  api = {
+    login: (e,p) => A.signInWithEmailAndPassword(auth, e, p),
+    logout: () => A.signOut(auth),
+    saveDay: (id,o) => F.setDoc(F.doc(db,"days",id), o, { merge:true }),
+    addRedeem: o => F.addDoc(F.collection(db,"redeem"), o),
+    updRedeem: (id,o) => F.updateDoc(F.doc(db,"redeem",id), o)
+  };
+  let unsubs = [];
+  const onErr = e => { bootErr = "Không đọc được dữ liệu: " + (e.code || e.message); render(); };
+  setTimeout(() => { if (!authReady){ authReady = true; render(); } }, 8000);
+  A.onAuthStateChanged(auth, u => {
+    authReady = true;
+    unsubs.forEach(f => f()); unsubs = []; S.days = {}; S.redeem = {}; S.tstars = {};
+    if (!u){ me = null; render(); return; }
+    me = whoIs(u.email); try { localStorage.setItem("nha_last_who", u.email); } catch(e){}
+    if (!me){ loginErr = "Tài khoản " + u.email + " chưa có trong phần CẤU HÌNH."; A.signOut(auth); return; }
+    if (me.role === "parent") openGrade = null;
+    unsubs.push(F.onSnapshot(F.collection(db,"days"), s => { S.days = {}; s.forEach(d => S.days[d.id] = d.data()); render(); }, onErr));
+    unsubs.push(F.onSnapshot(F.collection(db,"redeem"), s => { S.redeem = {}; s.forEach(d => S.redeem[d.id] = d.data()); render(); }, onErr));
+    unsubs.push(F.onSnapshot(F.collection(db,"taskStars"), s => { S.tstars = {}; s.forEach(d => S.tstars[d.id] = d.data()); render(); }, () => {}));
+    render();
+  });
+}
+// Chế độ dùng thử: mật khẩu bố mẹ được lưu dạng mã băm. Khi dùng Firebase, mật khẩu đặt trong Firebase Authentication.
+const PARENT_PW_HASH = "-381382032";
+function hashPw(s){ let h = 5381; s = "sao|" + (s || ""); for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return String(h); }
+function initLocal(){
+  const K = "sao_demo_v1";
+  const load = () => { try { const o = JSON.parse(localStorage.getItem(K)) || {}; S.days = o.days || {}; S.redeem = o.redeem || {}; S.tstars = Object.assign({}, o.tstars || {}, (JSON.parse(localStorage.getItem("giaoviec_demo_v1") || "{}").awards) || {}); } catch(e){} };
+  const persist = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch(e){} render(); };
+  load();
+  api = {
+    login: async (e, p) => { const w = whoIs(e);
+      if (w && w.role === "parent" && hashPw(p) !== PARENT_PW_HASH) throw new Error("pw");
+      me = w; try { sessionStorage.setItem("sao_me", e); } catch(_){} render(); },
+    logout: async () => { me = null; try { sessionStorage.removeItem("sao_me"); } catch(_){} render(); },
+    saveDay: async (id,o) => { S.days[id] = Object.assign(S.days[id] || {}, o); persist(); },
+    addRedeem: async o => { S.redeem[Date.now().toString(36)+Math.random().toString(36).slice(2,6)] = o; persist(); },
+    updRedeem: async (id,o) => { Object.assign(S.redeem[id], o); persist(); }
+  };
+  addEventListener("storage", e => { if (e.key === K){ load(); render(); } });
+  try { const e = sessionStorage.getItem("gv_me"); if (e) me = whoIs(e); } catch(_){}
+  addEventListener("nha-data", () => { load(); render(); });
+  addEventListener("nha-auth", ev => { me = ev.detail ? whoIs(ev.detail) : null; openGrade = null; propOpen = null; render(); });
+}
+
+/* ---------- Giao diện ---------- */
+function render(){
+  const ae = document.activeElement;
+  if (ae && ae.closest && ae.closest("#S-app") && (ae.tagName === "TEXTAREA" || (ae.tagName === "INPUT" && !/checkbox|date/.test(ae.type)))){ pendingRender = true; return; }
+  pendingRender = false;
+  let b = "";
+  if (mode === "local") b += '<div class="bn">🧪 <b>Chế độ dùng thử:</b> dữ liệu chỉ lưu trên máy này. </div>';
+  if (bootErr) b += '<div class="bn err">'+esc(bootErr)+'</div>';
+  $("S-banner").innerHTML = b;
+  $("S-app").innerHTML = !authReady ? '<div class="card" style="max-width:360px;margin:40px auto;text-align:center"><div style="font-size:34px">⏳</div><b>Đang mở…</b><p class="mut" style="margin:6px 0 0">Đang kiểm tra tài khoản đã đăng nhập</p></div>' : !me ? "" : me.role === "parent" ? parentHTML() : kidHTML(me.kid);
+  syncPw();
+}
+document.addEventListener("focusout", () => setTimeout(() => { if (pendingRender) render(); }, 0));
+
+// Bảng phấn đấu: nhiệm vụ, cách quy ra sao và tiến độ tới từng phần quà
+function rewardBars(bal){
+  return REWARDS.map(r => { const ok = bal != null && bal >= r.stars, pct = bal == null ? 0 : Math.min(100, Math.round(bal / r.stars * 100));
+    return '<div class="rb'+(ok ? ' ok' : '')+'"><div class="row between"><span>'+r.icon+' <b>'+esc(r.name)+'</b></span><span class="mut">'+(bal == null ? r.stars+' sao' : ok ? '✅ Đủ sao!' : fs(bal)+' / '+r.stars+' sao')+'</span></div>' +
+      (bal == null ? '' : '<div class="bar"><i style="width:'+pct+'%"></i></div>') + '</div>'; }).join("");
+}
+function goalsHTML(){
+  const known = mode === "local";
+  const rules = STAR_RULES.slice().sort((a,b) => a.min - b.min).map((r,i,arr) => { const hi = i < arr.length - 1 ? arr[i+1].min - 1 : null;
+    return '<span class="pill p-wait">'+r.min+(hi ? '–'+hi : '')+' điểm = '+'⭐'.repeat(r.stars)+'</span>'; }).join(" ");
+  return '<h2 style="margin:18px 0 6px;text-align:center">🏆 Phấn đấu nhận quà</h2><p class="mut" style="text-align:center;margin:0 0 10px">Mỗi ngày tối đa 100 điểm · '+rules+'</p><div class="kids">' +
+    Object.keys(KIDS).map(k => { const K = KIDS[k], bal = known ? balance(k) : null;
+      return '<div class="card goal" style="border-top:6px solid '+K.color+'"><div class="row between"><h2 style="margin:0">'+K.emoji+' '+esc(K.name)+'</h2>'+(bal == null ? '' : '<b class="st" style="font-size:20px">⭐ '+fs(bal)+'</b>')+'</div>' +
+        '<div class="mut" style="margin:8px 0 4px">Nhiệm vụ mỗi ngày</div>' + K.tasks.map(t => '<div class="res"><span>'+esc(t.name)+'</span><b>'+t.max+'đ</b></div>').join("") +
+        '<div class="mut" style="margin:10px 0 4px">Phần quà</div>' + rewardBars(bal) +
+        (bal == null ? '<p class="mut" style="margin:8px 0 0">Đăng nhập để xem số sao của con.</p>' : '') + '</div>'; }).join("") + '</div>';
+}
+function loginHTML(){ return loginBox() + goalsHTML() + '<div class="card">' + teamHTML(null, mode === "local") + '</div>'; }
+function loginBox(){
+  if (mode === "local" && !pickE) return '<div class="card login"><h2>Ai đang dùng?</h2><p class="mut">Ở chế độ dùng thử, các con không cần mật khẩu. Bố mẹ cần nhập mật khẩu.</p><div class="who">' +
+    people().map(p => '<button class="btn" data-act="pick" data-e="'+esc(p.email)+'">'+esc(p.name)+'</button>').join("") + '</div></div>';
+  if (mode === "local") return '<div class="card login"><h2>'+esc(PARENTS[pickE])+' đăng nhập</h2><input type="hidden" id="l-e" value="'+esc(pickE)+'">' +
+    '<label>Mật khẩu<input id="l-p" type="password" autocomplete="current-password"></label>' +
+    '<button class="btn main" data-act="login">Đăng nhập</button>' +
+    (loginErr ? '<p class="mut" style="color:var(--warn)">'+esc(loginErr)+'</p>' : '') +
+    '<button class="btn" style="width:100%;margin-top:8px" data-act="unpick">← Chọn người khác</button></div>';
+  return '<div class="card login"><h2>Đăng nhập</h2>' +
+    '<label>Bạn là<select id="l-e">' + people().map(p => '<option value="'+esc(p.email)+'"'+(p.email === lastWho() ? ' selected' : '')+'>'+esc(p.name)+'</option>').join("") + '</select></label>' +
+    '<label id="l-pw">Mật khẩu (bố mẹ)<input id="l-p" type="password" autocomplete="current-password"></label>' +
+    '<button class="btn main" data-act="login">Đăng nhập</button>' +
+    (loginErr ? '<p class="mut" style="color:var(--warn)">'+esc(loginErr)+'</p>' : '') +
+    '<p class="mut">Các con chỉ cần chọn tên rồi bấm Đăng nhập. Máy sẽ nhớ đăng nhập.</p></div>';
+}
+
+function nextReward(bal){
+  const r = REWARDS.slice().sort((a,b) => a.stars - b.stars).find(r => r.stars > bal);
+  if (!r) return '<div class="sub">🎉 Đủ sao đổi mọi phần quà!</div>';
+  const pct = Math.max(0, Math.min(100, Math.round(bal / r.stars * 100)));
+  return '<div class="prog"><i style="width:'+pct+'%"></i></div><div class="sub">Còn '+fs(r.stars - bal)+' sao nữa: '+r.icon+' '+esc(r.name)+'</div>';
+}
+
+function resultHTML(K, d){
+  let h = K.tasks.map(t => '<div class="res"><span>'+esc(t.name)+'</span><b>'+((d.scores||{})[t.id] ?? 0)+' / '+t.max+'</b></div>').join("");
+  h += '<div class="tot">'+(d.total||0)+' điểm · <span class="st">'+starIcons(d.stars||0)+'</span></div>';
+  if (d.bonus) h += '<p class="info">🎁 Bố mẹ tặng thêm '+d.bonus+' sao</p>';
+  if (teamInfo().good.has(d.date)) h += '<p class="info">🤝 Hôm nay cả hai anh em cùng đạt từ '+TEAM.minScore+' điểm: mỗi bé được thêm '+TEAM.dayBonus+' sao đồng đội!</p>';
+  if (d.comment) h += '<p class="info">💬 '+esc(d.comment)+'</p>';
+  return h + '<p class="mut" style="text-align:center">Đã chấm lúc '+time(d.gradedAt)+(d.gradedBy ? ' · '+esc(d.gradedBy) : '')+'</p>';
+}
+
+function kidHTML(k){
+  const K = KIDS[k], bal = balance(k), id = dayId(k, kidDate), d = S.days[id] || {};
+  let h = '<section class="hero" style="--c:'+K.color+'"><div class="big">'+K.emoji+' '+esc(K.name)+'</div><div class="stars">⭐ '+fs(bal)+'</div><div class="sub">sao tích lũy đang có'+(teamInfo().perKid ? ' · đã nhận '+teamInfo().perKid+' sao đồng đội 🤝' : '')+(taskStars(k) ? ' · '+fs(taskStars(k))+' sao từ việc đúng hạn 📋' : '')+'</div>'+nextReward(bal)+'</section>';
+  h += '<section class="card"><div class="row between"><h2 style="margin:0">Nhiệm vụ '+(kidDate === ymd() ? "hôm nay" : fmtDate(kidDate))+'</h2><input type="date" id="kdate" value="'+kidDate+'" max="'+ymd()+'"></div>';
+  if (d.gradedAt) h += resultHTML(K, d);
+  else {
+    const dr = drafts[id] || (drafts[id] = JSON.parse(JSON.stringify(d.submit || {})));
+    h += K.tasks.map(t => { const v = dr[t.id] || {};
+      return '<label class="task'+(v.done ? ' on' : '')+'"><input type="checkbox" data-done="'+t.id+'"'+(v.done ? ' checked' : '')+'><span class="tn">'+esc(t.name)+'</span><span class="pts">'+t.max+'đ</span></label>' +
+             '<input class="note" data-note="'+t.id+'" placeholder="Con kể thêm cho bố mẹ (không bắt buộc)" value="'+esc(v.note || "")+'">'; }).join("");
+    if (d.submittedAt) h += '<p class="info">✅ Đã gửi lúc '+time(d.submittedAt)+'. Đang chờ bố mẹ chấm. Con vẫn sửa và gửi lại được.</p>';
+    h += '<button class="btn main" data-act="submit">📨 '+(d.submittedAt ? "Gửi lại cho bố mẹ" : "Gửi bố mẹ chấm")+'</button>';
+  }
+  h += '</section>';
+
+  h += '<section class="card"><h2>🎁 Đổi quà</h2>' + REWARDS.map(r => {
+    const ok = bal >= r.stars, cf = confirmR === r.id;
+    return '<div class="rw'+(ok ? ' ok' : '')+'"><div class="ic">'+r.icon+'</div><div><b>'+esc(r.name)+'</b><div class="mut">'+r.stars+' sao</div></div>' +
+      (ok ? '<button class="btn'+(cf ? ' ok' : '')+'" data-act="redeem" data-r="'+r.id+'">'+(cf ? "Chắc chắn đổi?" : "Đổi")+'</button>' : '<span class="mut">Thiếu '+fs(r.stars - bal)+'</span>') + '</div>';
+  }).join("");
+  const mine = Object.entries(S.redeem).filter(([,r]) => r.kid === k && !r.team).sort((a,b) => b[1].at - a[1].at).slice(0,10);
+  if (mine.length) h += '<h3>Quà con đã xin đổi</h3>' + mine.map(([,r]) => '<div class="res"><span>'+esc(r.name)+' <span class="mut">('+r.stars+' sao · '+time(r.at)+')</span></span>'+statusPill(r.status)+'</div>').join("");
+  h += '</section>';
+  h += '<section class="card">' + teamHTML(k, true) + '</section>';
+  h += '<section class="card"><h2>📊 Tổng hợp theo tuần</h2>' + weeklyHTML(k, 8) + '</section>';
+
+  const ti = teamInfo(), hist = Object.values(S.days).filter(x => x.kid === k).sort((a,b) => b.date.localeCompare(a.date)).slice(0,14);
+  h += '<section class="card"><h2>📅 Các ngày gần đây</h2>' + (hist.length ? '<table><tr><th>Ngày</th><th>Điểm</th><th>Sao</th></tr>' +
+    hist.map(x => '<tr><td>'+fmtDate(x.date)+'</td><td>'+(x.gradedAt ? '<b>'+x.total+'</b>' : '<span class="pill p-sub">Chờ chấm</span>')+'</td><td class="st">'+(x.gradedAt ? starIcons((x.stars||0) + (x.bonus||0)) : '')+(ti.good.has(x.date) ? ' <span class="mut">🤝+'+TEAM.dayBonus+'</span>' : '')+'</td></tr>').join("") + '</table>' : '<p class="mut">Chưa có ngày nào.</p>') + '</section>';
+  return h;
+}
+
+function statusPill(s){
+  return s === "done" ? '<span class="pill p-ok">🎁 Đã nhận</span>' : s === "rejected" ? '<span class="pill p-no">↩️ Chưa duyệt, trả lại sao</span>' :
+    s === "declined" ? '<span class="pill p-no">🙅 Không đồng ý</span>' : s === "cancelled" ? '<span class="pill p-no">Đã hủy</span>' :
+    s === "proposed" ? '<span class="pill p-sub">🤝 Chờ đồng ý</span>' : '<span class="pill p-wait">⏳ Chờ bố mẹ</span>';
+}
+
+// Bảng quà đồng đội + bảng đánh giá đủ điều kiện. viewer: mã bé đang xem (hoặc null), known: có dữ liệu sao hay không
+function teamHTML(viewer, known){
+  const ks = Object.keys(KIDS), ti = teamInfo(), bal = known ? Object.fromEntries(ks.map(k => [k, balance(k)])) : null;
+  const sum = known ? ks.reduce((a,k) => a + bal[k], 0) : 0;
+  const open = Object.entries(S.redeem).filter(([,r]) => r.team && (r.status === "proposed" || r.status === "pending"));
+  const row = (ok, label, val) => '<tr><td>'+(ok ? '✅' : '❌')+'</td><td>'+label+'</td><td style="text-align:right"><b>'+val+'</b></td></tr>';
+  let h = '<h2>🤝 Quà đồng đội</h2><p class="mut" style="margin-top:0">Hai anh em gộp sao để đổi quà lớn, rẻ hơn đổi riêng. Mỗi bé góp ít nhất 1/3, cả hai cùng đồng ý, bố mẹ duyệt.</p>';
+  if (known) h += '<div class="tsum">' + ks.map(k => kname(k)+' <b>'+fs(bal[k])+'</b>').join(' + ') + ' = <b class="st">⭐ '+fs(sum)+'</b></div>';
+  h += '<p class="info">🔥 Ngày nào cả hai cùng đạt từ '+TEAM.minScore+' điểm: mỗi bé +'+TEAM.dayBonus+' sao. Giữ '+TEAM.streakDays+' ngày liền: mỗi bé thêm +'+TEAM.streakBonus+' sao.' +
+    (known ? '<br>Chuỗi hiện tại: <b>'+ti.streak+' / '+TEAM.streakDays+'</b> ngày · Đã nhận <b>'+ti.perKid+'</b> sao đồng đội mỗi bé.' : '') + '</p>';
+  TEAM_REWARDS.forEach(r => {
+    const mp = minPart(r.stars);
+    h += '<div class="rb"><div class="row between"><span>'+r.icon+' <b>'+esc(r.name)+'</b></span><span class="mut">'+r.stars+' sao chung · mỗi bé ≥ '+mp+'</span></div>';
+    if (known){
+      const okT = sum >= r.stars, oks = ks.map(k => bal[k] >= mp), ok = okT && oks.every(Boolean);
+      h += '<div class="bar"><i style="width:'+Math.min(100, Math.round(sum / r.stars * 100))+'%"></i></div><table class="chk">' +
+        row(okT, 'Tổng sao hai anh em', fs(sum)+' / '+r.stars) + ks.map((k,i) => row(oks[i], esc(KIDS[k].name)+' góp được ít nhất '+mp+' sao', fs(bal[k])+' sao')).join("") + '</table>' +
+        '<div class="verdict'+(ok ? ' ok' : '')+'">'+(ok ? '✅ Đủ điều kiện đổi' : '⏳ Chưa đủ điều kiện' + (okT ? '' : ' · còn thiếu '+fs(r.stars - sum)+' sao'))+'</div>';
+      if (viewer && ok && !open.length){
+        if (propOpen === r.id){
+          const { lo, hi } = partRange(viewer, r.stars), o = otherKid(viewer), def = Math.max(lo, Math.min(hi, Math.round(r.stars / 2)));
+          h += '<div class="ret"><label class="mut">Phần '+esc(KIDS[viewer].name)+' góp (từ '+lo+' đến '+hi+' sao)<input type="number" inputmode="numeric" id="tp-mine" data-cost="'+r.stars+'" min="'+lo+'" max="'+hi+'" value="'+def+'"></label>' +
+            '<div>Phần '+esc(KIDS[o].name)+' góp: <b id="tp-other">'+(r.stars - def)+'</b> sao</div>' +
+            '<div class="row"><button class="btn ok" data-act="tsend" data-r="'+r.id+'">Gửi đề xuất cho '+esc(KIDS[o].name)+'</button><button class="btn" data-act="tclose">Hủy</button></div></div>';
+        } else h += '<button class="btn ok" style="width:100%;margin-top:8px" data-act="tprop" data-r="'+r.id+'">🤝 Đề xuất gộp sao đổi quà này</button>';
+      }
+    }
+    h += '</div>';
+  });
+  if (known && open.length) h += '<h3>Đang đổi chung</h3>' + open.map(([id,r]) => {
+    const o = otherKid(r.kid);
+    let act = '';
+    if (r.status === "proposed"){
+      if (viewer && viewer !== r.kid) act = balance(viewer) >= (r.parts[viewer] || 0)
+        ? '<div class="row"><button class="btn ok sm" data-act="tyes" data-id="'+id+'">Đồng ý</button><button class="btn no sm" data-act="tno" data-id="'+id+'">Không đồng ý</button></div>'
+        : '<div class="mut">Con chưa đủ '+r.parts[viewer]+' sao để góp.</div><div class="row"><button class="btn no sm" data-act="tno" data-id="'+id+'">Không đồng ý</button></div>';
+      else if (viewer === r.kid) act = '<div class="row"><span class="mut">Chờ '+esc(KIDS[o].name)+' đồng ý</span><button class="btn sm" data-act="tcancel" data-id="'+id+'">Hủy đề xuất</button></div>';
+      else act = '<div class="mut">Chờ '+esc(KIDS[o].name)+' đồng ý</div>';
+    }
+    return '<div class="rw ok"><div class="ic">'+((TEAM_REWARDS.find(x => x.id === r.reward) || {}).icon || "🎁")+'</div><div><b>'+esc(r.name)+'</b><div class="mut">'+esc(KIDS[r.kid].name)+' đề xuất · '+reqParts(r).slice(2,-1)+'</div>'+act+'</div>'+statusPill(r.status)+'</div>';
+  }).join("");
+  if (known){
+    const past = Object.values(S.redeem).filter(r => r.team && !(r.status === "proposed" || r.status === "pending")).sort((a,b) => (b.doneAt || b.agreedAt || b.at) - (a.doneAt || a.agreedAt || a.at)).slice(0,5);
+    if (past.length) h += '<h3>Đã đổi chung</h3>' + past.map(r => '<div class="res"><span>'+esc(r.name)+' <span class="mut">'+esc(reqParts(r))+'</span></span>'+statusPill(r.status)+'</div>').join("");
+  }
+  return h;
+}
+
+function gradeHTML(id){
+  const [k, date] = splitId(id), K = KIDS[k], d = S.days[id] || {}, sub = d.submit || {};
+  const g = gdrafts[id] || (gdrafts[id] = {
+    scores: Object.fromEntries(K.tasks.map(t => [t.id, d.scores ? (d.scores[t.id] ?? 0) : (sub[t.id] && sub[t.id].done ? t.max : 0)])),
+    bonus: d.bonus || 0, comment: d.comment || "" });
+  let h = '<div class="card" style="border-color:'+K.color+'"><div class="row between"><h2 style="margin:0">'+K.emoji+' '+esc(K.name)+' · '+fmtDate(date)+'</h2>' +
+    (d.submittedAt ? '<span class="mut">Con gửi lúc '+time(d.submittedAt)+'</span>' : '<span class="mut">Con chưa gửi báo cáo</span>') + '</div>';
+  h += K.tasks.map(t => { const v = sub[t.id] || {};
+    return '<div class="gt"><div><b>'+esc(t.name)+'</b> <span class="mut">(tối đa '+t.max+')</span></div>' +
+      '<div class="rep '+(v.done ? 'y' : 'n')+'">'+(v.done ? '✅ Con báo đã làm' : '⬜ Con chưa báo làm')+(v.note ? ' · “'+esc(v.note)+'”' : '')+'</div>' +
+      '<div class="row"><input type="number" inputmode="numeric" min="0" max="'+t.max+'" data-g="'+id+'" data-t="'+t.id+'" id="g-'+id+'-'+t.id+'" value="'+g.scores[t.id]+'">' +
+      '<button class="btn sm" data-act="full" data-id="'+id+'" data-t="'+t.id+'">Đủ '+t.max+'</button><button class="btn sm" data-act="zero" data-id="'+id+'" data-t="'+t.id+'">0</button></div></div>'; }).join("");
+  h += '<div class="tot" id="tot-'+id+'"></div>';
+  h += '<div class="row" style="margin-top:8px"><label class="mut">Tặng thêm sao <input type="number" inputmode="numeric" min="0" style="width:72px" data-gb="'+id+'" value="'+g.bonus+'"></label></div>';
+  h += '<input style="width:100%;margin-top:8px" data-gc="'+id+'" placeholder="Lời nhắn cho con (không bắt buộc)" value="'+esc(g.comment)+'">';
+  h += '<div class="row" style="margin-top:10px"><button class="btn ok" data-act="grade" data-id="'+id+'">💾 Lưu điểm</button>' + (openGrade === id ? '<button class="btn" data-act="closeg">Đóng</button>' : '') + '</div></div>';
+  return h;
+}
+function calc(id){
+  const [k] = splitId(id), g = gdrafts[id];
+  const total = KIDS[k].tasks.reduce((a,t) => a + Math.max(0, Math.min(t.max, parseInt(g.scores[t.id],10) || 0)), 0);
+  return { total, stars: starsOf(total) };
+}
+function updTotals(){
+  Object.keys(gdrafts).forEach(id => { const el = $("tot-"+id); if (!el) return; const c = calc(id), b = parseInt(gdrafts[id].bonus,10) || 0;
+    el.innerHTML = c.total + ' / ' + maxOf(splitId(id)[0]) + ' điểm · <span class="st">'+starIcons(c.stars)+'</span>' + (b > 0 ? ' <span class="mut">+'+b+' sao tặng</span>' : ''); });
+}
+
+function parentHTML(){
+  let h = '<div class="kids">' + Object.keys(KIDS).map(k => { const K = KIDS[k];
+    const wk = Object.values(S.days).filter(d => d.kid === k && d.gradedAt && d.date >= ymd(new Date(Date.now() - 6*864e5)));
+    const avg = wk.length ? Math.round(wk.reduce((a,d) => a + d.total, 0) / wk.length) : "–";
+    return '<div class="kc" style="--c:'+K.color+'"><div class="n">'+K.emoji+' '+esc(K.name)+'</div><div class="s">⭐ '+fs(balance(k))+'</div><div>Tổng đã nhận '+fs(earned(k))+' sao · TB 7 ngày: '+avg+' điểm</div></div>'; }).join("") + '</div>';
+
+  h += '<section class="card"><h2>🏆 Tiến độ đổi quà</h2><div class="kids" style="margin:0">' + Object.keys(KIDS).map(k =>
+    '<div><b>'+KIDS[k].emoji+' '+esc(KIDS[k].name)+'</b>'+rewardBars(balance(k))+'</div>').join("") + '</div></section>';
+  h += '<section class="card">' + teamHTML(null, true) + '</section>';
+  h += '<section class="card"><h2>📊 Tổng hợp theo tuần</h2><div class="kids" style="margin:0">' + Object.keys(KIDS).map(k =>
+    '<div><h3 style="margin-top:0">'+kname(k)+'</h3>'+weeklyHTML(k, 6)+'</div>').join("") + '</div></section>';
+  const reqs = Object.entries(S.redeem).filter(([,r]) => r.status === "pending").sort((a,b) => a[1].at - b[1].at);
+  if (reqs.length) h += '<section class="card"><h2>🎁 Con xin đổi quà ('+reqs.length+')</h2>' + reqs.map(([rid,r]) =>
+    '<div class="rw ok"><div class="ic">'+((REWARDS.concat(TEAM_REWARDS).find(x => x.id === r.reward) || {}).icon || "🎁")+'</div><div><b>'+esc(reqWho(r))+': '+esc(r.name)+'</b><div class="mut">'+r.stars+' sao'+esc(reqParts(r))+' · '+time(r.at)+'</div></div>' +
+    '<div class="row"><button class="btn ok sm" data-act="rok" data-id="'+rid+'">Đã trao</button><button class="btn no sm" data-act="rno" data-id="'+rid+'">Từ chối</button></div></div>').join("") + '</section>';
+
+  if (openGrade) h += gradeHTML(openGrade);
+  const wait = Object.entries(S.days).filter(([id,d]) => d.submittedAt && !d.gradedAt && id !== openGrade).sort((a,b) => a[1].date.localeCompare(b[1].date));
+  h += '<section class="card"><h2>📝 Chờ chấm ('+wait.length+')</h2>' + (wait.length ? '' : '<p class="mut">Không có báo cáo nào đang chờ.</p>') + '</section>';
+  h += wait.map(([id]) => gradeHTML(id)).join("");
+
+  h += '<section class="card"><h2>Chấm một ngày khác</h2><p class="mut">Dùng khi con quên gửi báo cáo.</p><div class="row"><select id="og-k">' +
+    Object.keys(KIDS).map(k => '<option value="'+k+'">'+esc(KIDS[k].name)+'</option>').join("") + '</select><input type="date" id="og-d" value="'+ymd()+'" max="'+ymd()+'"><button class="btn" data-act="openg">Mở phiếu chấm</button></div></section>';
+
+  h += '<section class="card"><h2>📅 Lịch sử</h2>' + Object.keys(KIDS).map(k => {
+    const L = Object.entries(S.days).filter(([,d]) => d.kid === k).sort((a,b) => b[1].date.localeCompare(a[1].date)).slice(0,30);
+    return '<h3>'+KIDS[k].emoji+' '+esc(KIDS[k].name)+'</h3>' + (L.length ? '<table><tr><th>Ngày</th><th>Điểm</th><th>Sao</th><th></th></tr>' + L.map(([id,d]) =>
+      '<tr><td>'+fmtDate(d.date)+'</td><td>'+(d.gradedAt ? '<b>'+d.total+'</b>' : '<span class="pill p-sub">Chờ chấm</span>')+'</td><td class="st">'+(d.gradedAt ? starIcons((d.stars||0)+(d.bonus||0)) : '')+'</td><td><button class="btn sm" data-act="regrade" data-id="'+id+'">'+(d.gradedAt ? "Chấm lại" : "Chấm")+'</button></td></tr>').join("") + '</table>' : '<p class="mut">Chưa có dữ liệu.</p>');
+  }).join("");
+  const done = Object.values(S.redeem).filter(r => r.status === "done" || r.status === "rejected").sort((a,b) => (b.doneAt||0) - (a.doneAt||0)).slice(0,10);
+  if (done.length) h += '<h3>Quà đã xử lý</h3>' + done.map(r => '<div class="res"><span>'+esc(reqWho(r))+': '+esc(r.name)+' <span class="mut">('+r.stars+' sao'+esc(reqParts(r))+')</span></span>'+statusPill(r.status)+'</div>').join("");
+  h += '</section>';
+  setTimeout(updTotals, 0);
+  return h;
+}
+
+/* ---------- Sự kiện ---------- */
+async function run(p, ok){ try { await p; if (ok) toast(ok); } catch(e){ toast("Lỗi: " + (e.code || e.message)); } }
+
+document.addEventListener("click", async ev => {
+  const t = ev.target.closest("[data-act]"); if (!t || !t.closest("#S")) return;
+  const a = t.dataset.act, id = t.dataset.id;
+  if (a === "pick"){ loginErr = ""; if (PARENTS[t.dataset.e]){ pickE = t.dataset.e; render(); return; } return api.login(t.dataset.e); }
+  if (a === "unpick"){ pickE = null; loginErr = ""; render(); return; }
+  if (a === "login"){ loginErr = ""; const e = $("l-e").value, kw = kidPw(e), p = kw || $("l-p").value; if (!p){ loginErr = "Nhập mật khẩu."; render(); return; }
+    try { await api.login(e, p); pickE = null; } catch(err){ loginErr = mode === "local" ? "Sai mật khẩu." : "Sai mật khẩu hoặc tài khoản chưa được tạo trong Firebase."; render(); } return; }
+  if (a === "logout"){ kidDate = ymd(); openGrade = null; pickE = null; propOpen = null; return api.logout(); }
+  if (a === "submit" && me && me.role === "kid"){
+    const k = me.kid, did = dayId(k, kidDate), dr = drafts[did] || {}, sub = {};
+    KIDS[k].tasks.forEach(tk => { const v = dr[tk.id] || {}; sub[tk.id] = { done: !!v.done, note: (v.note || "").slice(0,200) }; });
+    return run(api.saveDay(did, { kid:k, date:kidDate, submit:sub, submittedAt: Date.now() }), "Đã gửi cho bố mẹ 👍");
+  }
+  if (a === "redeem" && me && me.role === "kid"){
+    const r = REWARDS.find(x => x.id === t.dataset.r); if (!r || balance(me.kid) < r.stars) return;
+    if (confirmR !== r.id){ confirmR = r.id; render(); setTimeout(() => { if (confirmR === r.id){ confirmR = null; render(); } }, 4000); return; }
+    confirmR = null;
+    return run(api.addRedeem({ kid: me.kid, reward: r.id, name: r.name, stars: r.stars, at: Date.now(), status: "pending" }), "Đã gửi xin đổi quà 🎁");
+  }
+  if (me && me.role === "kid"){
+    const k = me.kid;
+    if (a === "tprop"){ propOpen = t.dataset.r; render(); return; }
+    if (a === "tclose"){ propOpen = null; render(); return; }
+    if (a === "tsend"){
+      const r = TEAM_REWARDS.find(x => x.id === t.dataset.r); if (!r) return;
+      const { lo, hi } = partRange(k, r.stars), mine = parseInt($("tp-mine").value, 10);
+      if (!(mine >= lo && mine <= hi)){ toast("Phần con góp phải từ " + lo + " đến " + hi + " sao"); return; }
+      if (Object.values(S.redeem).some(x => x.team && (x.status === "proposed" || x.status === "pending"))){ toast("Đang có một đề xuất đổi chung rồi"); return; }
+      propOpen = null;
+      return run(api.addRedeem({ team: true, kid: k, reward: r.id, name: r.name, stars: r.stars, parts: { [k]: mine, [otherKid(k)]: r.stars - mine }, at: Date.now(), status: "proposed" }), "Đã gửi đề xuất cho " + KIDS[otherKid(k)].name + " 🤝");
+    }
+    const tr = id && S.redeem[id];
+    if (tr && tr.team && tr.status === "proposed"){
+      if (a === "tyes" && tr.kid !== k && balance(k) >= (tr.parts[k] || 0)) return run(api.updRedeem(id, { status: "pending", agreedAt: Date.now(), agreedBy: k }), "Đã đồng ý, chờ bố mẹ duyệt 🎉");
+      if (a === "tno" && tr.kid !== k) return run(api.updRedeem(id, { status: "declined", agreedAt: Date.now(), agreedBy: k }), "Đã từ chối đề xuất");
+      if (a === "tcancel" && tr.kid === k) return run(api.updRedeem(id, { status: "cancelled", agreedAt: Date.now(), agreedBy: k }), "Đã hủy đề xuất");
+    }
+  }
+  if (!me || me.role !== "parent") return;
+  if (a === "full" || a === "zero"){ const tk = KIDS[splitId(id)[0]].tasks.find(x => x.id === t.dataset.t); gdrafts[id].scores[tk.id] = a === "full" ? tk.max : 0; $("g-"+id+"-"+tk.id).value = gdrafts[id].scores[tk.id]; updTotals(); return; }
+  if (a === "grade"){
+    const [k, date] = splitId(id), g = gdrafts[id], c = calc(id), scores = {};
+    KIDS[k].tasks.forEach(tk => scores[tk.id] = Math.max(0, Math.min(tk.max, parseInt(g.scores[tk.id],10) || 0)));
+    const p = api.saveDay(id, { kid:k, date, scores, total:c.total, stars:c.stars, bonus: Math.max(0, parseInt(g.bonus,10) || 0), comment: (g.comment || "").slice(0,300), gradedAt: Date.now(), gradedBy: me.name });
+    delete gdrafts[id]; if (openGrade === id) openGrade = null;
+    return run(p, "Đã lưu: " + c.total + " điểm, " + c.stars + " sao");
+  }
+  if (a === "openg"){ openGrade = dayId($("og-k").value, $("og-d").value || ymd()); delete gdrafts[openGrade]; render(); scrollTo(0,0); return; }
+  if (a === "regrade"){ openGrade = id; delete gdrafts[id]; render(); scrollTo(0,0); return; }
+  if (a === "closeg"){ delete gdrafts[openGrade]; openGrade = null; render(); return; }
+  if (a === "rok") return run(api.updRedeem(id, { status:"done", doneAt: Date.now(), by: me.name }), "Đã ghi nhận trao quà");
+  if (a === "rno") return run(api.updRedeem(id, { status:"rejected", doneAt: Date.now(), by: me.name }), "Đã từ chối, sao được trả lại");
+});
+
+document.addEventListener("change", e => {
+  const el = e.target; if (!el.closest("#S")) return;
+  if (el.id === "kdate"){ kidDate = el.value && el.value <= ymd() ? el.value : ymd(); render(); return; }
+  if (el.dataset.done && me && me.role === "kid"){ const did = dayId(me.kid, kidDate), dr = drafts[did] || (drafts[did] = {});
+    (dr[el.dataset.done] = dr[el.dataset.done] || {}).done = el.checked; el.closest(".task").classList.toggle("on", el.checked); }
+});
+document.addEventListener("input", e => {
+  const el = e.target; if (!el.closest("#S")) return;
+  if (el.dataset.note && me && me.role === "kid"){ const did = dayId(me.kid, kidDate), dr = drafts[did] || (drafts[did] = {}); (dr[el.dataset.note] = dr[el.dataset.note] || {}).note = el.value; }
+  if (el.dataset.g && gdrafts[el.dataset.g]){ gdrafts[el.dataset.g].scores[el.dataset.t] = el.value; updTotals(); }
+  if (el.dataset.gb && gdrafts[el.dataset.gb]){ gdrafts[el.dataset.gb].bonus = el.value; updTotals(); }
+  if (el.dataset.gc && gdrafts[el.dataset.gc]) gdrafts[el.dataset.gc].comment = el.value;
+  if (el.id === "tp-mine"){ const o = $("tp-other"); if (o) o.textContent = (+el.dataset.cost) - (parseInt(el.value,10) || 0); }
+});
+
+/* ---------- Khởi động ---------- */
+if (mode === "fb") initFirebase().catch(e => { authReady = true; bootErr = "Không kết nối được Firebase: " + e.message; render(); });
+else initLocal();
+render();
+
+</script>
+</body>
+</html>
